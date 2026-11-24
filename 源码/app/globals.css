@@ -702,3 +702,27 @@ tr:last-child td { border-bottom: none; }
   .form-actions { flex-direction: column-reverse; align-items: stretch; }
   .form-actions .btn { width: 100%; }
 }
+
+/* ---------- guild stats & quest buttons ---------- */
+.stat-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 18px 24px; }
+.stat-cell { text-align: left; }
+.stat-k { font-size: 11.5px; letter-spacing: 3px; color: var(--gold); }
+.stat-v { font-family: KaiTi, serif; font-size: 26px; color: var(--ink); line-height: 1.25; }
+.stat-sub { font-size: 13px; color: var(--ink-2); font-family: inherit; }
+
+.quest-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+
+.btn-small {
+  padding: 6px 16px; background: var(--seal); color: #f6e9cf;
+  border: 1px solid var(--seal); border-radius: 2px;
+  font-family: inherit; font-size: 13px; letter-spacing: 2px; cursor: pointer;
+}
+.btn-small:hover { filter: brightness(1.12); }
+.btn-small:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-small.ghost { background: transparent; color: var(--ink-2); border-color: var(--line); }
+.btn-small.ghost:hover { border-color: var(--seal); color: var(--seal); }
+
+@media (max-width: 900px) {
+  .stat-bar { grid-template-columns: 1fr 1fr; }
+  .quest-actions { justify-content: flex-start; }
+}
