@@ -1,10 +1,9 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { readStore, getSessionPhone } from "../../lib/store";
-import { COOKIE, ERA, ageOf, currentYear, FACTIONS } from "../../lib/world";
+import { COOKIE, ERA, ageOf, currentYear, FACTIONS, ADULT_AGE } from "../../lib/world";
 import { ensureStats, refillAp, AP_PER_DAY } from "../../lib/quests";
 import FactionPicker from "../../components/FactionPicker";
-import DevAdvance from "../../components/DevAdvance";
 
 export const dynamic = "force-dynamic";
 
@@ -18,16 +17,17 @@ export default async function CharPage() {
   const ch = user?.character;
   if (!ch) redirect("/create");
 
-  const year = currentYear(store.world);
-  const age = ageOf(ch, store.world);
-  const canJoin = age >= 16;
+  const year = currentYear(store.world); // 当前世界年
+  const age = ageOf(ch, store.world); // 角色年龄
+  const canJoin = age >= ADULT_AGE; // 是否成年
   const factionName = FACTIONS.find((f) => f.id === ch.faction)?.name || ch.faction;
 
   const stats = refillAp(user);
-  const ap = canJoin ? stats.ap : 0;
+  const ap = canJoin ? stats.ap : 0; // 未成年没有行动点
 
   return (
     <>
+      {/* ---------- 角色卡 ---------- */}
       <section className="section" style={{ marginTop: 44 }}>
         <div className="card">
           <div className="char-head">
@@ -40,7 +40,9 @@ export default async function CharPage() {
                 {ch.raceName} · {ch.gender} · {age} 岁
               </div>
               <div>
-                <span className="pill">生于 {ERA} {ch.birthYear} 年 {ch.birthMonth} 月 {ch.birthDay} 日</span>
+                <span className="pill">
+                  生于 {ERA} {ch.birthYear} 年 {ch.birthMonth} 月 {ch.birthDay} 日
+                </span>
                 {ch.faction ? (
                   <span className="pill pill-red">已入 {factionName}</span>
                 ) : (
@@ -61,6 +63,7 @@ export default async function CharPage() {
         </div>
       </section>
 
+      {/* ---------- 阵营 ---------- */}
       <section className="section">
         <div className="section-title">
           <h2>阵营</h2>
@@ -81,26 +84,37 @@ export default async function CharPage() {
           <div className="card lock">
             <div className="lock-mark">未</div>
             <div>
-              <div className="lock-title">你才 {age} 岁，还进不了任何人的门。</div>
+              <div className="lock-title">
+                你才 {age} 岁，还进不了任何人的门。
+              </div>
               <div className="lock-body">
-                这个世界里，十六岁才算成年，才有资格选边站。还有 {16 - age} 年。
+                这个世界里，{ADULT_AGE} 岁才算成年，才有资格选边站。还有 {ADULT_AGE - age} 年。
                 <br />
-                这段时间你可以到处走、到处看——但没有人会把活交给一个孩子。
+                世界时间是全服共用的：你长大一岁，所有人也一起老一岁。
               </div>
               <div className="age-track">
-                <div className="age-fill" style={{ width: `${(age / 16) * 100}%` }} />
+                <div className="age-fill" style={{ width: `${(age / ADULT_AGE) * 100}%` }} />
               </div>
             </div>
           </div>
         )}
       </section>
 
+      {/* ---------- 三个数值 ---------- */}
       <section className="section">
         <div className="grid-3">
           <div className="card">
-            <div className="board-title"><h3>行动点</h3><span>{ap} / {AP_PER_DAY}</span></div>
+            <div className="board-title">
+              <h3>行动点</h3>
+              <span>
+                {ap} / {AP_PER_DAY}
+              </span>
+            </div>
             <div className="ap-track">
-              <div className="ap-fill" style={{ width: `${Math.min(100, (ap / AP_PER_DAY) * 100)}%` }} />
+              <div
+                className="ap-fill"
+                style={{ width: `${Math.min(100, (ap / AP_PER_DAY) * 100)}%` }}
+              />
             </div>
             <p className="muted" style={{ marginTop: 12, marginBottom: 0 }}>
               {canJoin
@@ -109,14 +123,22 @@ export default async function CharPage() {
             </p>
           </div>
           <div className="card">
-            <div className="board-title"><h3>钱袋</h3><span>金</span></div>
+            <div className="board-title">
+              <h3>钱袋</h3>
+              <span>金</span>
+            </div>
             <div style={{ fontFamily: "KaiTi, serif", fontSize: 34, color: "var(--seal)" }}>
               {stats.gold}
             </div>
-            <p className="muted" style={{ marginTop: 6, marginBottom: 0 }}>存款、装备与悬赏都从这里出。</p>
+            <p className="muted" style={{ marginTop: 6, marginBottom: 0 }}>
+              存款、装备与悬赏都从这里出。
+            </p>
           </div>
           <div className="card">
-            <div className="board-title"><h3>名望</h3><span>任务点</span></div>
+            <div className="board-title">
+              <h3>名望</h3>
+              <span>任务点</span>
+            </div>
             <div style={{ fontFamily: "KaiTi, serif", fontSize: 34, color: "var(--seal)" }}>
               {stats.points}
             </div>
@@ -127,29 +149,23 @@ export default async function CharPage() {
         </div>
       </section>
 
+      {/* ---------- 日志 ---------- */}
       <section className="section">
         <div className="card">
-          <div className="board-title"><h3>出生记录</h3><span>日志</span></div>
+          <div className="board-title">
+            <h3>出生记录</h3>
+            <span>日志</span>
+          </div>
           <div className="log-item">
-            <span className="t">{ERA} {ch.birthYear} 年 {ch.birthMonth} 月 {ch.birthDay} 日</span>
+            <span className="t">
+              {ERA} {ch.birthYear} 年 {ch.birthMonth} 月 {ch.birthDay} 日
+            </span>
             你出生了。没有人知道你会成为什么样的人，包括你自己。
           </div>
           <div className="log-item">
             <span className="t">此刻</span>
             世界走到 {ERA} {year} 年，你 {age} 岁。
           </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="card">
-          <p className="muted" style={{ margin: "0 0 10px" }}>
-            演示用按钮：让世界往前跳（正式版不会有）。
-          </p>
-          <DevAdvance />
-          <p className="muted" style={{ margin: "10px 0 0", fontSize: 12 }}>
-            默认 1 个现实日 = 1 个世界年，明天你自然就 1 岁了。
-          </p>
         </div>
       </section>
     </>

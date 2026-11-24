@@ -1,34 +1,54 @@
-export const COOKIE = "ce_sid";
+// ============================================================
+// 世界规则：日历、时间流速、成年年龄、种族、阵营
+// 所有"数值"和"设定"都在这个文件里，改这里就改了整个世界
+// ============================================================
 
-export const ERA = "德里纪元";
+export const COOKIE = "ce_sid"; // 登录凭证的 cookie 名，别改，改了所有人会被登出
 
-// 世界时钟：默认 1 个现实日 = 1 个世界年。
-// 想改成“一周一年”，把 DAYS_PER_YEAR 改成 7 即可。
+export const ERA = "德里纪元"; // 文案：纪元的叫法，显示在角色生日上
+
+// 数值：多少个现实日 = 1 个世界年
+// 1    = 每天长一岁
+// 7    = 每周长一岁
+// 0.04 = 每小时长一岁（只适合开发调试，正式上线别用）
 export const DAYS_PER_YEAR = 1;
 
+export const MONTHS_PER_YEAR = 12; // 数值：一年几个月（目前只用于显示与校验）
+export const DAYS_PER_MONTH = 30; // 数值：一个月几天（生日选择的范围就是 1–30）
+
+export const ADULT_AGE = 16; // 数值：成年年龄。到这个岁数才能入阵营、接悬赏
+
+// 计算"现在是德里纪元哪一年"
+// 规则：全服共用同一个世界时间，任何人不能单独推进
 export function currentYear(world) {
-  const days = Math.floor((Date.now() - world.launchAt) / 86400000);
-  const years = Math.floor(days / DAYS_PER_YEAR);
-  return world.baseYear + years + (world.offset || 0);
+  const msPerDay = 86400000; // 数值：一天的毫秒数（24×60×60×1000）
+  const days = Math.floor((Date.now() - world.launchAt) / msPerDay); // 从开服到现在过了几个现实日
+  return world.baseYear + Math.floor(days / DAYS_PER_YEAR); // 基准年 121 + 已经过去的年份
 }
 
+// 计算角色几岁：当前世界年 − 出生年
 export function ageOf(character, world) {
   if (!character) return null;
   return currentYear(world) - character.birthYear;
 }
 
+// 生日的显示文案：德里纪元 121 年 3 月 12 日
 export function birthdayText(character) {
   if (!character) return "";
   return `${ERA} ${character.birthYear} 年 ${character.birthMonth} 月 ${character.birthDay} 日`;
 }
 
+// ------------------------------------------------------------
+// 种族：只给"倾向"，不给"禁令"。任何种族都能进任何阵营、做任何职业
+// 想加种族：在这加一块，再往 public/avatars/ 放一张同名 svg
+// ------------------------------------------------------------
 export const RACES = [
   {
-    id: "human",
-    name: "人类",
-    emblem: "/avatars/human.svg",
-    line: "均衡 · 适应 · 交涉",
-    note: "四城邦皆有。什么都不突出，也什么都不缺；在任何一个地方都不会被当成外人。",
+    id: "human", // 数值：程序内部用的 id，英文，别和别的重复
+    name: "人类", // 文案：显示在造角色页和角色卡上
+    emblem: "/avatars/human.svg", // 文案：头像图片路径（public 目录下的相对路径）
+    line: "均衡 · 适应 · 交涉", // 文案：种族卡上的两行小字
+    note: "四城邦皆有。什么都不突出，也什么都不缺；在任何一个地方都不会被当成外人。", // 文案：选中后显示的描述
   },
   {
     id: "dwarf",
@@ -60,10 +80,14 @@ export const RACES = [
   },
 ];
 
+// 文案：性别选项（不影响任何数值）
 export const GENDERS = ["男", "女", "其他"];
 
+// ------------------------------------------------------------
+// 阵营：四个城邦。改成年的那天才能选
+// ------------------------------------------------------------
 export const FACTIONS = [
-  { id: "ashdome", name: "灰穹", line: "港口与浮空城 · 钱最多的地方" },
+  { id: "ashdome", name: "灰穹", line: "港口与浮空城 · 钱最多的地方" }, // 文案：阵营卡上的名字与一句话
   { id: "meltlane", name: "熔巷", line: "火山下的工坊 · 暗网的入口" },
   { id: "silverlion", name: "银狮庭", line: "以战立国 · 赏金猎人最多" },
   { id: "deviria", name: "德维里亚", line: "法典与仲裁 · 最安全也最贵" },

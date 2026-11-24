@@ -1,11 +1,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { readStore, getSessionPhone } from "../../lib/store";
-import { COOKIE, currentYear } from "../../lib/world";
+import { COOKIE, currentYear, ADULT_AGE } from "../../lib/world";
 import { tasks } from "../../lib/data";
 import { ensureQuests, refillAp, apCost, AP_PER_DAY } from "../../lib/quests";
 import QuestCard from "../../components/QuestCard";
-import DevAdvance from "../../components/DevAdvance";
 
 export const dynamic = "force-dynamic";
 
@@ -19,10 +18,11 @@ export default async function GuildPage() {
   const ch = user?.character;
   if (!ch) redirect("/create");
 
-  const age = currentYear(store.world) - ch.birthYear;
-  const stats = refillAp(user);
+  const age = currentYear(store.world) - ch.birthYear; // 当前年龄
+  const stats = refillAp(user); // 顺便结算今天的行动点
   const quests = ensureQuests(user);
 
+  // 按状态分成三组：进行中 / 可接 / 已完成
   const active = tasks.filter((t) => quests[t.id]?.status === "active");
   const open = tasks.filter((t) => !quests[t.id]);
   const done = tasks.filter((t) => quests[t.id]?.status === "done");
@@ -38,13 +38,19 @@ export default async function GuildPage() {
         </p>
       </section>
 
+      {/* ---------- 顶部数值条 ---------- */}
       <section className="section" style={{ marginTop: 10 }}>
         <div className="card stat-bar">
           <div className="stat-cell">
             <div className="stat-k">行动点</div>
-            <div className="stat-v">{stats.ap} <span className="stat-sub">/ {AP_PER_DAY}</span></div>
+            <div className="stat-v">
+              {stats.ap} <span className="stat-sub">/ {AP_PER_DAY}</span>
+            </div>
             <div className="ap-track" style={{ marginTop: 6 }}>
-              <div className="ap-fill" style={{ width: `${Math.min(100, (stats.ap / AP_PER_DAY) * 100)}%` }} />
+              <div
+                className="ap-fill"
+                style={{ width: `${Math.min(100, (stats.ap / AP_PER_DAY) * 100)}%` }}
+              />
             </div>
           </div>
           <div className="stat-cell">
@@ -62,19 +68,23 @@ export default async function GuildPage() {
         </div>
       </section>
 
-      {age < 16 ? (
+      {age < ADULT_AGE ? (
+        /* ---------- 未成年：工会不接 ---------- */
         <section className="section">
           <div className="card lock">
             <div className="lock-mark">未</div>
             <div>
               <div className="lock-title">工会不收孩子。</div>
               <div className="lock-body">
-                你才 {age} 岁。满十六岁才能接第一单悬赏——在那之前，先去看看这座城。
+                你才 {age} 岁。满 {ADULT_AGE} 岁才能接第一单悬赏。
                 <br />
-                （这是演示用的按钮：让世界直接往前跳。）
+                世界时间是全服共用的，没有谁能替自己多活一年——在这之前，先去看看这座城。
               </div>
-              <div style={{ marginTop: 16 }}>
-                <DevAdvance />
+              <div className="age-track">
+                <div
+                  className="age-fill"
+                  style={{ width: `${(age / ADULT_AGE) * 100}%` }}
+                />
               </div>
             </div>
           </div>
@@ -85,7 +95,7 @@ export default async function GuildPage() {
             <section className="section">
               <div className="section-title">
                 <h2>进行中</h2>
-                <span className="note">做完才能接新的</span>
+                <span className="note">交付或放弃掉，才能接新的</span>
               </div>
               <div className="card">
                 {active.map((t) => (
@@ -102,7 +112,9 @@ export default async function GuildPage() {
             </div>
             <div className="card">
               {open.length === 0 ? (
-                <p className="muted" style={{ margin: 0 }}>本期已经没有可接的活了。</p>
+                <p className="muted" style={{ margin: 0 }}>
+                  本期已经没有可接的活了。
+                </p>
               ) : (
                 open.map((t) => <QuestCard key={t.id} task={t} status="open" cost={apCost(t)} />)
               )}
@@ -116,7 +128,9 @@ export default async function GuildPage() {
                 <span className="note">工会有记录</span>
               </div>
               <div className="card">
-                {done.map((t) => <QuestCard key={t.id} task={t} status="done" cost={apCost(t)} />)}
+                {done.map((t) => (
+                  <QuestCard key={t.id} task={t} status="done" cost={apCost(t)} />
+                ))}
               </div>
             </section>
           )}

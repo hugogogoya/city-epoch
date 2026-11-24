@@ -726,3 +726,7 @@ tr:last-child td { border-bottom: none; }
   .stat-bar { grid-template-columns: 1fr 1fr; }
   .quest-actions { justify-content: flex-start; }
 }
+
+/* 榜单里标出"我"所在的那一行 */
+.me-row td { background: rgba(125, 43, 34, 0.06); }
+.me-row td:first-child { box-shadow: inset 2px 0 0 var(--seal); }
