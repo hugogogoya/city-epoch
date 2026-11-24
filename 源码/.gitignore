@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.npm-cache/
+.data/
+public/uploads/*
+!public/uploads/.gitkeep
+*.log
+.DS_Store
+Thumbs.db

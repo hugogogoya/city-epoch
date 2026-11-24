@@ -1,0 +1,15 @@
+# 代码与构建产物
+源码/node_modules/
+源码/.next/
+源码/.npm-cache/
+源码/.data/
+
+# 上传的头像（保留占位文件）
+源码/public/uploads/*
+!源码/public/uploads/.gitkeep
+
+# 系统垃圾
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
