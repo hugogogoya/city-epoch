@@ -1,6 +1,17 @@
 import { cookies } from "next/headers";
 import { readStore, writeStore, getSessionPhone } from "../../../lib/store";
-import { COOKIE, RACES, GENDERS, FACTIONS, currentYear } from "../../../lib/world";
+import {
+  COOKIE,
+  RACES,
+  GENDERS,
+  FACTIONS,
+  ATTRS,
+  ATTR_MIN,
+  ATTR_MAX,
+  MAX_START_AGE,
+  currentYear,
+  totalAttrPoints,
+} from "../../../lib/world";
 
 export async function POST(req) {
   const jar = await cookies();
@@ -13,6 +24,7 @@ export async function POST(req) {
   const gender = GENDERS.includes(body.gender) ? body.gender : null;
   const birthMonth = Number(body.birthMonth);
   const birthDay = Number(body.birthDay);
+  const startAge = Number(body.startAge);
   const avatar = String(body.avatar || "");
 
   if (!name || name.length > 12) {
@@ -26,8 +38,28 @@ export async function POST(req) {
   if (!(birthDay >= 1 && birthDay <= 30)) {
     return Response.json({ error: "日子不对（每月 30 天）" }, { status: 400 });
   }
+  if (!Number.isInteger(startAge) || startAge < 0 || startAge > MAX_START_AGE) {
+    return Response.json({ error: `起始年龄要在 0–${MAX_START_AGE} 之间` }, { status: 400 });
+  }
   if (!avatar.startsWith("/")) {
     return Response.json({ error: "头像不对" }, { status: 400 });
+  }
+
+  // ---- 校验六维：每项 1–10，总和必须正好等于可分配点数 ----
+  const rawAttrs = body.attrs || {};
+  const attrs = {};
+  let sum = 0;
+  for (const key of ATTRS) {
+    const v = Number(rawAttrs[key]);
+    if (!Number.isInteger(v) || v < ATTR_MIN || v > ATTR_MAX) {
+      return Response.json({ error: `「${key}」要填 ${ATTR_MIN}–${ATTR_MAX} 之间的整数` }, { status: 400 });
+    }
+    attrs[key] = v;
+    sum += v;
+  }
+  const need = totalAttrPoints(startAge);
+  if (sum !== need) {
+    return Response.json({ error: `属性点要刚好分完：需要 ${need} 点，你分了 ${sum} 点` }, { status: 400 });
   }
 
   const store = readStore();
@@ -38,10 +70,12 @@ export async function POST(req) {
     race: race.id,
     raceName: race.name,
     gender,
-    birthYear: year,
+    birthYear: year - startAge, // 起始年龄 N 岁 → 出生年往前推 N 年
+    startAge, // 数值：建号时选的起始年龄（存档，用于统计）
     birthMonth,
     birthDay,
     avatar,
+    attrs, // 数值：六维属性
     faction: null,
     createdAt: Date.now(),
   };

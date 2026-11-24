@@ -1,5 +1,5 @@
 // ============================================================
-// 世界规则：日历、时间流速、成年年龄、种族、阵营
+// 世界规则：日历、时间流速、成年年龄、种族、阵营、六维属性
 // 所有"数值"和"设定"都在这个文件里，改这里就改了整个世界
 // ============================================================
 
@@ -7,7 +7,7 @@ export const COOKIE = "ce_sid"; // 登录凭证的 cookie 名，别改，改了�
 
 export const ERA = "德里纪元"; // 文案：纪元的叫法，显示在角色生日上
 
-// 数值：多少个现实日 = 1 个世界年
+// 数值：多少个现实日 = 1 个世界年（默认值；管理员后台可以临时覆盖）
 // 1    = 每天长一岁
 // 7    = 每周长一岁
 // 0.04 = 每小时长一岁（只适合开发调试，正式上线别用）
@@ -17,13 +17,46 @@ export const MONTHS_PER_YEAR = 12; // 数值：一年几个月（目前只用于
 export const DAYS_PER_MONTH = 30; // 数值：一个月几天（生日选择的范围就是 1–30）
 
 export const ADULT_AGE = 16; // 数值：成年年龄。到这个岁数才能入阵营、接悬赏
+export const MAX_START_AGE = 40; // 数值：建号时最多能选多大（0–40 岁）
 
+// ------------------------------------------------------------
+// 六维属性
+// 数值：建号时一共有多少点可以分配（不含"从 0 岁开始"的补偿）
+// ------------------------------------------------------------
+export const ATTR_BASE = 30;
+export const ATTR_MIN = 1; // 每一项最少几点
+export const ATTR_MAX = 10; // 每一项最多几点
+
+// 文案：六维的名字，顺序就是角色页显示的顺序
+export const ATTRS = ["力量", "敏捷", "感知", "交涉", "工艺", "意志"];
+
+// 数值：从几岁开始玩，就多给几点属性
+// 越早开始、越难熬（要等很多年才能成年），所以补偿越多
+export function startBonus(age) {
+  if (age <= 2) return 10;
+  if (age <= 5) return 7;
+  if (age <= 10) return 4;
+  if (age <= 15) return 2;
+  return 0;
+}
+
+// 数值：可分配的总点数 = 基础 30 + 年龄补偿
+export function totalAttrPoints(age) {
+  return ATTR_BASE + startBonus(age);
+}
+
+// ------------------------------------------------------------
+// 时间
+// ------------------------------------------------------------
 // 计算"现在是德里纪元哪一年"
-// 规则：全服共用同一个世界时间，任何人不能单独推进
+// 规则：全服共用同一个世界时间；玩家不能推进，只有管理员后台能推进
 export function currentYear(world) {
-  const msPerDay = 86400000; // 数值：一天的毫秒数（24×60×60×1000）
-  const days = Math.floor((Date.now() - world.launchAt) / msPerDay); // 从开服到现在过了几个现实日
-  return world.baseYear + Math.floor(days / DAYS_PER_YEAR); // 基准年 121 + 已经过去的年份
+  const msPerDay = 86400000; // 数值：一天的毫秒数
+  const speed = world.daysPerYear || DAYS_PER_YEAR; // 管理员可以在后台改流速
+  const days = Math.floor((Date.now() - world.launchAt) / msPerDay); // 开服至今过了几个现实日
+  const auto = Math.floor(days / speed); // 自然流逝的年份
+  const extra = world.offset || 0; // 管理员手动推进的年份
+  return world.baseYear + auto + extra;
 }
 
 // 计算角色几岁：当前世界年 − 出生年
@@ -46,9 +79,9 @@ export const RACES = [
   {
     id: "human", // 数值：程序内部用的 id，英文，别和别的重复
     name: "人类", // 文案：显示在造角色页和角色卡上
-    emblem: "/avatars/human.svg", // 文案：头像图片路径（public 目录下的相对路径）
-    line: "均衡 · 适应 · 交涉", // 文案：种族卡上的两行小字
-    note: "四城邦皆有。什么都不突出，也什么都不缺；在任何一个地方都不会被当成外人。", // 文案：选中后显示的描述
+    emblem: "/avatars/human.svg", // 文案：头像图片路径
+    line: "均衡 · 适应 · 交涉", // 文案：种族卡上的小字
+    note: "四城邦皆有。什么都不突出，也什么都不缺；在任何一个地方都不会被当成外人。",
   },
   {
     id: "dwarf",
@@ -87,7 +120,7 @@ export const GENDERS = ["男", "女", "其他"];
 // 阵营：四个城邦。改成年的那天才能选
 // ------------------------------------------------------------
 export const FACTIONS = [
-  { id: "ashdome", name: "灰穹", line: "港口与浮空城 · 钱最多的地方" }, // 文案：阵营卡上的名字与一句话
+  { id: "ashdome", name: "灰穹", line: "港口与浮空城 · 钱最多的地方" },
   { id: "meltlane", name: "熔巷", line: "火山下的工坊 · 暗网的入口" },
   { id: "silverlion", name: "银狮庭", line: "以战立国 · 赏金猎人最多" },
   { id: "deviria", name: "德维里亚", line: "法典与仲裁 · 最安全也最贵" },

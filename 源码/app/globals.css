@@ -730,3 +730,65 @@ tr:last-child td { border-bottom: none; }
 /* 榜单里标出"我"所在的那一行 */
 .me-row td { background: rgba(125, 43, 34, 0.06); }
 .me-row td:first-child { box-shadow: inset 2px 0 0 var(--seal); }
+
+/* ---------- 造角色：年龄选择 ---------- */
+.age-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.age-chip {
+  width: 38px; height: 32px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.4);
+  border-radius: 2px; font-family: inherit; font-size: 13px;
+  color: var(--ink-2); cursor: pointer;
+}
+.age-chip:hover { border-color: var(--gold); }
+.age-chip.on { border-color: var(--seal); background: rgba(125, 43, 34, 0.08); color: var(--seal); }
+
+/* ---------- 六维属性 ---------- */
+.attr-list { margin-top: 10px; }
+
+.attr-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 0; border-bottom: 1px dashed var(--line-soft);
+}
+.attr-row:last-child { border-bottom: none; }
+
+.attr-name { width: 48px; font-size: 13px; color: var(--ink-2); letter-spacing: 2px; }
+
+.attr-val {
+  min-width: 28px; text-align: center;
+  font-family: KaiTi, serif; font-size: 18px; color: var(--seal);
+}
+
+.stepper {
+  width: 28px; height: 28px; line-height: 1;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.45);
+  border-radius: 2px; cursor: pointer; font-size: 16px; color: var(--ink-2);
+}
+.stepper:hover { border-color: var(--seal); color: var(--seal); }
+.stepper:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.attr-bar {
+  flex: 1; height: 6px; background: rgba(120, 95, 60, 0.18);
+  border-radius: 3px; overflow: hidden;
+}
+.attr-fill { display: block; height: 100%; background: linear-gradient(90deg, #8a6a35, #b8934f); }
+
+/* ---------- 管理者后台 ---------- */
+.admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+
+.admin-input {
+  width: 100%; max-width: 130px; padding: 6px 8px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.55);
+  font-family: inherit; font-size: 14px; color: var(--ink);
+  border-radius: 2px; outline: none;
+}
+.admin-input:focus { border-color: var(--seal); background: #fff; }
+
+.admin-table { width: 100%; border-collapse: collapse; }
+.admin-table td { padding: 10px 6px; border-bottom: 1px dashed var(--line-soft); font-size: 13.5px; }
+.admin-table tr:last-child td { border-bottom: none; }
+
+@media (max-width: 900px) {
+  .admin-grid { grid-template-columns: 1fr; }
+  .admin-input { max-width: 90px; }
+}

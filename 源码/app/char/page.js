@@ -1,8 +1,17 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { readStore, getSessionPhone } from "../../lib/store";
-import { COOKIE, ERA, ageOf, currentYear, FACTIONS, ADULT_AGE } from "../../lib/world";
-import { ensureStats, refillAp, AP_PER_DAY } from "../../lib/quests";
+import {
+  COOKIE,
+  ERA,
+  ageOf,
+  currentYear,
+  FACTIONS,
+  ADULT_AGE,
+  ATTRS,
+  ATTR_MAX,
+} from "../../lib/world";
+import { refillAp, AP_PER_DAY } from "../../lib/quests";
 import FactionPicker from "../../components/FactionPicker";
 
 export const dynamic = "force-dynamic";
@@ -58,6 +67,11 @@ export default async function CharPage() {
               <a href="/api/auth/logout" className="link" style={{ fontSize: 12 }}>
                 离开（退出登录）
               </a>
+              <div>
+                <a href="/admin" className="link" style={{ fontSize: 12, opacity: 0.5 }}>
+                  管理者后台
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -84,11 +98,9 @@ export default async function CharPage() {
           <div className="card lock">
             <div className="lock-mark">未</div>
             <div>
-              <div className="lock-title">
-                你才 {age} 岁，还进不了任何人的门。
-              </div>
+              <div className="lock-title">你才 {age} 岁，还进不了任何人的门。</div>
               <div className="lock-body">
-                这个世界里，{ADULT_AGE} 岁才算成年，才有资格选边站。还有 {ADULT_AGE - age} 年。
+                这个世界里，{ADULT_AGE} 岁才算成年。还有 {ADULT_AGE - age} 年。
                 <br />
                 世界时间是全服共用的：你长大一岁，所有人也一起老一岁。
               </div>
@@ -111,10 +123,7 @@ export default async function CharPage() {
               </span>
             </div>
             <div className="ap-track">
-              <div
-                className="ap-fill"
-                style={{ width: `${Math.min(100, (ap / AP_PER_DAY) * 100)}%` }}
-              />
+              <div className="ap-fill" style={{ width: `${Math.min(100, (ap / AP_PER_DAY) * 100)}%` }} />
             </div>
             <p className="muted" style={{ marginTop: 12, marginBottom: 0 }}>
               {canJoin
@@ -148,6 +157,34 @@ export default async function CharPage() {
           </div>
         </div>
       </section>
+
+      {/* ---------- 六维 ---------- */}
+      {ch.attrs && (
+        <section className="section">
+          <div className="card">
+            <div className="board-title">
+              <h3>六维</h3>
+              <span>建号时分配</span>
+            </div>
+            <div className="attr-list">
+              {ATTRS.map((k) => (
+                <div className="attr-row" key={k}>
+                  <span className="attr-name">{k}</span>
+                  <span className="attr-val" style={{ width: 40 }}>
+                    {ch.attrs[k] ?? 0}
+                  </span>
+                  <span className="attr-bar">
+                    <span
+                      className="attr-fill"
+                      style={{ width: `${((ch.attrs[k] ?? 0) / ATTR_MAX) * 100}%` }}
+                    />
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ---------- 日志 ---------- */}
       <section className="section">
