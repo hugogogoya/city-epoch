@@ -1,6 +1,6 @@
-import { cookies } from "next/headers";
+﻿import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { readStore, getSessionPhone } from "../../lib/store";
+import { pullStore, readStore, getSessionPhone } from "../../lib/store";
 import { COOKIE, currentYear, currentSeason, FACTIONS, DAYS_PER_YEAR } from "../../lib/world";
 import { ADMIN_COOKIE, isAdmin } from "../../lib/admin";
 import AdminLogin from "../../components/AdminLogin";
@@ -18,7 +18,7 @@ export default async function AdminPage() {
     return <AdminLogin />;
   }
 
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const year = currentYear(store.world);
 
   const world = {

@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
-import { readStore, writeStore, getSessionPhone } from "../../../lib/store";
+﻿import { cookies } from "next/headers";
+import { pullStore, readStore, writeStore, getSessionPhone } from "../../../lib/store";
 import { COOKIE } from "../../../lib/world";
 import { ensureStats } from "../../../lib/quests";
 import { wantedLevel, washCost, WANTED_NAMES } from "../../../lib/darknet";
@@ -10,7 +10,7 @@ export async function POST(req) {
   const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) return Response.json({ error: "没有登录" }, { status: 401 });
 
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const user = store.users[phone];
   if (!user?.character) return Response.json({ error: "还没有角色" }, { status: 404 });
 

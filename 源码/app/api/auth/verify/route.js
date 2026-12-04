@@ -1,11 +1,11 @@
 import { cookies } from "next/headers";
 import crypto from "crypto";
-import { readStore, writeStore } from "../../../../lib/store";
+import { pullStore, readStore, writeStore } from "../../../../lib/store";
 import { COOKIE } from "../../../../lib/world";
 
 export async function POST(req) {
   const { phone, code } = await req.json();
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const rec = store.codes[phone];
 
   if (!rec) {
@@ -13,7 +13,7 @@ export async function POST(req) {
   }
   if (Date.now() > rec.exp) {
     delete store.codes[phone];
-    writeStore(store);
+    await writeStore(store);
     return Response.json({ error: "验证码过期了，重新发一次" }, { status: 400 });
   }
   if (rec.tries >= 5) {
@@ -21,7 +21,7 @@ export async function POST(req) {
   }
   if (String(code || "").trim() !== rec.code) {
     rec.tries += 1;
-    writeStore(store);
+    await writeStore(store);
     return Response.json({ error: "验证码不对" }, { status: 400 });
   }
 
@@ -34,7 +34,7 @@ export async function POST(req) {
     store.users[phone] = { phone, createdAt: Date.now(), character: null };
   }
 
-  writeStore(store);
+  await writeStore(store);
 
   const jar = await cookies();
   jar.set(COOKIE, sid, {

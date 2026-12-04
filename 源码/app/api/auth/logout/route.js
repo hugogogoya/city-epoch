@@ -1,6 +1,6 @@
-import { cookies } from "next/headers";
+﻿import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { readStore, writeStore } from "../../../../lib/store";
+import { pullStore, readStore, writeStore } from "../../../../lib/store";
 import { COOKIE } from "../../../../lib/world";
 
 export async function GET(req) {
@@ -8,7 +8,7 @@ export async function GET(req) {
   const sid = jar.get(COOKIE)?.value;
 
   if (sid) {
-    const store = readStore();
+    await pullStore(); const store = readStore();
     delete store.sessions[sid];
     writeStore(store);
   }

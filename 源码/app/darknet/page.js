@@ -1,6 +1,6 @@
-import { cookies } from "next/headers";
+﻿import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { readStore, getSessionPhone } from "../../lib/store";
+import { pullStore, readStore, getSessionPhone } from "../../lib/store";
 import { COOKIE } from "../../lib/world";
 import { darkTasks } from "../../lib/data";
 import { ensureQuests, refillAp, apCost } from "../../lib/quests";
@@ -27,7 +27,7 @@ export default async function DarknetPage() {
   const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) redirect("/login");
 
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const user = store.users[phone];
   const ch = user?.character;
   if (!ch) redirect("/create");

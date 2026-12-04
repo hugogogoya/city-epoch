@@ -1,7 +1,7 @@
-import "./globals.css";
+﻿import "./globals.css";
 import { cookies } from "next/headers";
 import Nav from "../components/Nav";
-import { readStore, getSessionPhone } from "../lib/store";
+import { pullStore, readStore, getSessionPhone } from "../lib/store";
 import { COOKIE } from "../lib/world";
 import { unreadCount } from "../lib/mail";
 
@@ -18,7 +18,7 @@ export default async function RootLayout({ children }) {
   let unread = 0;
   let name = "";
   if (phone) {
-    const store = readStore();
+    await pullStore(); const store = readStore();
     const user = store.users[phone];
     unread = unreadCount(user || {});
     name = user?.character?.name || "";

@@ -1,6 +1,6 @@
-import { cookies } from "next/headers";
+﻿import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { readStore, getSessionPhone } from "../../lib/store";
+import { pullStore, readStore, getSessionPhone } from "../../lib/store";
 import { COOKIE, currentYear, ADULT_AGE } from "../../lib/world";
 import { tasks } from "../../lib/data";
 import { ensureQuests, refillAp, apCost, AP_PER_DAY, TASK_REFRESH_HOURS } from "../../lib/quests";
@@ -16,7 +16,7 @@ export default async function GuildPage() {
   const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) redirect("/login");
 
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const user = store.users[phone];
   const ch = user?.character;
   if (!ch) redirect("/create");

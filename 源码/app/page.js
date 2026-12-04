@@ -1,6 +1,6 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { cookies } from "next/headers";
-import { readStore, writeStore, getSessionPhone } from "../lib/store";
+import { pullStore, readStore, writeStore, getSessionPhone } from "../lib/store";
 import { settleSeason } from "../lib/season";
 import { syncGuideMails } from "../lib/guide";
 import { buildBoards, rankOf } from "../lib/boards";
@@ -50,7 +50,7 @@ function MiniBoard({ title, rows, me, unit, empty }) {
 export default async function Home() {
   const jar = await cookies();
   const phone = getSessionPhone(jar.get(COOKIE)?.value);
-  const store = readStore();
+  await pullStore(); const store = readStore();
 
   // 每次打开首页：检查赛季是否该结算、导师是否有新信
   const settled = settleSeason(store);

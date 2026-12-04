@@ -1,6 +1,6 @@
-import { cookies } from "next/headers";
+﻿import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { readStore, getSessionPhone } from "../../lib/store";
+import { pullStore, readStore, getSessionPhone } from "../../lib/store";
 import { COOKIE, ATTRS } from "../../lib/world";
 import { ensureStats } from "../../lib/quests";
 import { ITEMS, SLOTS, ownedOf, equippedOf } from "../../lib/items";
@@ -13,7 +13,7 @@ export default async function ShopPage() {
   const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) redirect("/login");
 
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const user = store.users[phone];
   if (!user?.character) redirect("/create");
 

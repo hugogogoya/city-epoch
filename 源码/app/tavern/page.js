@@ -1,6 +1,6 @@
-import { cookies } from "next/headers";
+﻿import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { readStore, getSessionPhone } from "../../lib/store";
+import { pullStore, readStore, getSessionPhone } from "../../lib/store";
 import { COOKIE } from "../../lib/world";
 import TavernForm from "../../components/TavernForm";
 
@@ -21,7 +21,7 @@ export default async function TavernPage() {
   const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) redirect("/login");
 
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const user = store.users[phone];
   if (!user?.character) redirect("/create");
 

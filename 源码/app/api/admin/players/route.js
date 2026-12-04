@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
-import { readStore, writeStore } from "../../../../lib/store";
+﻿import { cookies } from "next/headers";
+import { pullStore, readStore, writeStore } from "../../../../lib/store";
 import { ADMIN_COOKIE, isAdmin } from "../../../../lib/admin";
 import { ensureStats } from "../../../../lib/quests";
 
@@ -11,7 +11,7 @@ export async function PATCH(req) {
 
   const body = await req.json();
   const phone = String(body.phone || "");
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const user = store.users[phone];
   if (!user || !user.character) {
     return Response.json({ error: "没有这个玩家" }, { status: 404 });

@@ -1,13 +1,19 @@
 // ============================================================
-// 本地 JSON 存储：账号、角色、会话、行动点、任务状态、世界时钟
-// 文件位置：源码/.data/store.json（删了这个文件 = 删档）
+// 存储：优先走 Supabase（云端），失败时回落到本地 JSON 文件
+// 云端只有一张表 store：id='main' + data(jsonb)，整份档案存在里面
+// 本地文件（源码/.data/store.json）当作缓存，断网也能玩
 // ============================================================
 
 import fs from "fs";
 import path from "path";
 
-const DIR = path.join(process.cwd(), ".data"); // 数据目录
-const FILE = path.join(DIR, "store.json"); // 数据文件
+const DIR = path.join(process.cwd(), ".data"); // 本地缓存目录
+const FILE = path.join(DIR, "store.json"); // 本地缓存文件
+
+// 云端配置（写在 .env.local 里；没配就一直用本地文件）
+const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const SB_KEY = process.env.SUPABASE_ANON_KEY || "";
+export const USING_CLOUD = Boolean(SB_URL && SB_KEY);
 
 // 空档案的初始模样（第一次运行、或文件被删掉时会用这个）
 function empty() {
@@ -29,34 +35,97 @@ function empty() {
   };
 }
 
-// 读取档案（文件不存在就新建一个）
+function normalize(s) {
+  const base = empty();
+  return {
+    ...base,
+    ...s,
+    world: { ...base.world, ...(s.world || {}) },
+    users: s.users || {},
+    sessions: s.sessions || {},
+    codes: s.codes || {},
+    messages: s.messages || [],
+    bounties: s.bounties || [],
+    hallOfFame: s.hallOfFame || [],
+  };
+}
+
+function saveLocal(s) {
+  try {
+    fs.mkdirSync(DIR, { recursive: true });
+    fs.writeFileSync(FILE, JSON.stringify(s, null, 2), "utf8");
+  } catch {}
+}
+
+// 读取档案（同步，读本地缓存；进页面/接口前先调 pullStore 同步云端）
 export function readStore() {
   try {
-    const raw = fs.readFileSync(FILE, "utf8");
-    const s = JSON.parse(raw);
-    const base = empty();
-    return {
-      ...base,
-      ...s,
-      world: { ...base.world, ...(s.world || {}) },
-      users: s.users || {},
-      sessions: s.sessions || {},
-      codes: s.codes || {},
-    };
+    return normalize(JSON.parse(fs.readFileSync(FILE, "utf8")));
   } catch {
     const s = empty();
-    try {
-      fs.mkdirSync(DIR, { recursive: true });
-      fs.writeFileSync(FILE, JSON.stringify(s, null, 2), "utf8");
-    } catch {}
+    saveLocal(s);
     return s;
   }
 }
 
-// 写档案（每次改动都要调用，不然改动只在内存里）
+// 写档案：本地立刻写，云端尽量写（不阻塞页面）
 export function writeStore(s) {
-  fs.mkdirSync(DIR, { recursive: true });
-  fs.writeFileSync(FILE, JSON.stringify(s, null, 2), "utf8");
+  saveLocal(s);
+  if (USING_CLOUD) {
+    return pushStore(s).catch(() => false);
+  }
+  return Promise.resolve(false);
+}
+
+// ---------- 云端读写 ----------
+
+function headers() {
+  return {
+    apikey: SB_KEY,
+    Authorization: `Bearer ${SB_KEY}`,
+    "Content-Type": "application/json",
+  };
+}
+
+// 从云端拉一份，覆盖本地缓存。返回是否成功。
+export async function pullStore() {
+  if (!USING_CLOUD) return false;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/store?id=eq.main&select=data`, {
+      headers: headers(),
+      cache: "no-store",
+    });
+    if (!r.ok) return false;
+    const rows = await r.json();
+    const data = rows?.[0]?.data;
+    if (!data || typeof data !== "object") return false;
+
+    // 会话和验证码是"这台机器上的临时状态"，云端可能还没收到刚写的那份，
+    // 所以这里做一次合并，避免刚登录就被云端旧数据冲掉。
+    const local = readStore();
+    data.sessions = { ...(data.sessions || {}), ...(local.sessions || {}) };
+    data.codes = { ...(data.codes || {}), ...(local.codes || {}) };
+
+    saveLocal(normalize(data));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// 把整份档案推到云端（整行覆盖）
+export async function pushStore(s) {
+  if (!USING_CLOUD) return false;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/store`, {
+      method: "POST",
+      headers: { ...headers(), Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify([{ id: "main", data: s, updated_at: new Date().toISOString() }]),
+    });
+    return r.ok;
+  } catch {
+    return false;
+  }
 }
 
 // 根据登录凭证（cookie 里的随机串）找到手机号

@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
-import { readStore, writeStore, getSessionPhone } from "../../../lib/store";
+﻿import { cookies } from "next/headers";
+import { pullStore, readStore, writeStore, getSessionPhone } from "../../../lib/store";
 import {
   COOKIE,
   RACES,
@@ -68,7 +68,7 @@ export async function POST(req) {
     return Response.json({ error: `属性点要刚好分完：需要 ${need} 点，你分了 ${sum} 点` }, { status: 400 });
   }
 
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const year = currentYear(store.world);
 
   const character = {
@@ -113,7 +113,7 @@ export async function PATCH(req) {
   if (!phone) return Response.json({ error: "没有登录" }, { status: 401 });
 
   const body = await req.json();
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const ch = store.users[phone]?.character;
   if (!ch) return Response.json({ error: "还没有角色" }, { status: 404 });
 

@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
-import { readStore, writeStore } from "../../../../lib/store";
+﻿import { cookies } from "next/headers";
+import { pullStore, readStore, writeStore } from "../../../../lib/store";
 import { ADMIN_COOKIE, isAdmin } from "../../../../lib/admin";
 import { DAYS_PER_YEAR, currentYear } from "../../../../lib/world";
 import { forceSettle } from "../../../../lib/season";
@@ -11,7 +11,7 @@ export async function POST(req) {
   }
 
   const body = await req.json();
-  const store = readStore();
+  await pullStore(); const store = readStore();
 
   if (body.action === "advance") {
     // 数值：一次最多推进 100 年，防止手滑

@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
-import { readStore, writeStore, getSessionPhone } from "../../../lib/store";
+﻿import { cookies } from "next/headers";
+import { pullStore, readStore, writeStore, getSessionPhone } from "../../../lib/store";
 import { COOKIE } from "../../../lib/world";
 import { pushMail } from "../../../lib/mail";
 
@@ -15,7 +15,7 @@ export async function POST(req) {
   if (body.length > 300) return Response.json({ error: "最多 300 字" }, { status: 400 });
   if (to === phone) return Response.json({ error: "别给自己写信" }, { status: 400 });
 
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const me = store.users[phone];
   const target = store.users[to];
   if (!me?.character) return Response.json({ error: "你还没有角色" }, { status: 404 });

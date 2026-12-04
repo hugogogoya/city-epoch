@@ -1,6 +1,6 @@
-import { cookies } from "next/headers";
+﻿import { cookies } from "next/headers";
 import crypto from "crypto";
-import { readStore, writeStore, getSessionPhone } from "../../../lib/store";
+import { pullStore, readStore, writeStore, getSessionPhone } from "../../../lib/store";
 import { COOKIE } from "../../../lib/world";
 
 const MAX_LEN = 300; // 数值：一条留言最多多少字
@@ -20,7 +20,7 @@ export async function POST(req) {
     return Response.json({ error: `最多 ${MAX_LEN} 个字` }, { status: 400 });
   }
 
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const user = store.users[phone];
   if (!user?.character) return Response.json({ error: "还没有角色" }, { status: 404 });
 

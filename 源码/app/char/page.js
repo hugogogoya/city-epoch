@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
+﻿import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { readStore, getSessionPhone } from "../../lib/store";
+import { pullStore, readStore, getSessionPhone } from "../../lib/store";
 import {
   COOKIE,
   ERA,
@@ -25,7 +25,7 @@ export default async function CharPage() {
   const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) redirect("/login");
 
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const user = store.users[phone];
   const ch = user?.character;
   if (!ch) redirect("/create");

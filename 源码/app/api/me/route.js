@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
-import { readStore, getSessionPhone } from "../../../lib/store";
+﻿import { cookies } from "next/headers";
+import { pullStore, readStore, getSessionPhone } from "../../../lib/store";
 import { COOKIE, currentYear } from "../../../lib/world";
 
 export async function GET() {
@@ -8,7 +8,7 @@ export async function GET() {
 
   if (!phone) return Response.json({ user: null });
 
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const user = store.users[phone];
 
   return Response.json({

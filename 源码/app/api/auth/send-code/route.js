@@ -1,4 +1,4 @@
-import { readStore, writeStore } from "../../../../lib/store";
+﻿import { pullStore, readStore, writeStore } from "../../../../lib/store";
 
 export async function POST(req) {
   const { phone } = await req.json();
@@ -7,7 +7,7 @@ export async function POST(req) {
     return Response.json({ error: "手机号看起来不对" }, { status: 400 });
   }
 
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const code = String(Math.floor(100000 + Math.random() * 900000));
 
   store.codes[phone] = {

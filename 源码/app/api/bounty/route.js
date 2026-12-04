@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
-import { readStore, writeStore, getSessionPhone } from "../../../lib/store";
+﻿import { cookies } from "next/headers";
+import { pullStore, readStore, writeStore, getSessionPhone } from "../../../lib/store";
 import { COOKIE, currentYear, ADULT_AGE } from "../../../lib/world";
 import { effectiveAttrs } from "../../../lib/items";
 import { ensureStats, refillAp } from "../../../lib/quests";
@@ -22,7 +22,7 @@ export async function POST(req) {
   if (!phone) return Response.json({ error: "没有登录" }, { status: 401 });
 
   const { action, targetPhone, bountyId } = await req.json();
-  const store = readStore();
+  await pullStore(); const store = readStore();
   const me = store.users[phone];
   const ch = me?.character;
   if (!ch) return Response.json({ error: "还没有角色" }, { status: 404 });
