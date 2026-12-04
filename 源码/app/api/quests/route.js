@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { readStore, writeStore, getSessionPhone } from "../../../lib/store";
 import { COOKIE, currentYear } from "../../../lib/world";
 import { tasks } from "../../../lib/data";
-import { ensureQuests, refillAp, apCost } from "../../../lib/quests";
+import { ensureQuests, refillAp, apCost, rollTask } from "../../../lib/quests";
 
 export async function POST(req) {
   const jar = await cookies();
@@ -38,9 +38,31 @@ export async function POST(req) {
     quests[task.id] = { status: "active", acceptedAt: Date.now() };
   } else if (action === "deliver") {
     if (current !== "active") return Response.json({ error: "没有接这一单" }, { status: 400 });
-    quests[task.id] = { status: "done", doneAt: Date.now() };
-    stats.gold += task.reward;
-    stats.points += task.points;
+
+    // 交付时按六维判定成败
+    const roll = rollTask(ch.attrs, task);
+
+    if (roll.success) {
+      quests[task.id] = { status: "done", doneAt: Date.now() };
+      stats.gold += task.reward;
+      stats.points += task.points;
+    } else {
+      // 失败：这一单作废，回到"可接"，行动点不退
+      delete quests[task.id];
+    }
+
+    writeStore(store);
+    return Response.json({
+      ok: true,
+      result: {
+        success: roll.success,
+        chance: roll.chance,
+        value: roll.value,
+        need: roll.need,
+      },
+      stats,
+      quests,
+    });
   } else if (action === "abandon") {
     if (current !== "active") return Response.json({ error: "没有接这一单" }, { status: 400 });
     delete quests[task.id];

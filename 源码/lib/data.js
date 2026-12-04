@@ -80,6 +80,7 @@ export const tasks = [
     title: "第七抽能站的检修", // 文案：任务名
     place: "熔巷 · 东三段", // 文案：地点
     diff: 3, // 数值：难度 1–4，决定行动点消耗（3 × 2 = 6 点）
+    check: { 工艺: 3, 意志: 2, 力量: 1 }, // 数值：判定权重（工艺为主，考验技能与耐力）
     reward: 240, // 数值：金币奖励
     points: 80, // 数值：任务点奖励
     left: "2 天", // 文案：剩余时间（目前写死）
@@ -92,6 +93,7 @@ export const tasks = [
     title: "护送仲裁官入城",
     place: "灰穹 · 港口区",
     diff: 2,
+    check: { 感知: 3, 交涉: 2, 意志: 1 }, // 数值：判定权重（眼力为主，遇事要稳）
     reward: 120,
     points: 50,
     left: "3 天",
@@ -104,6 +106,7 @@ export const tasks = [
     title: "让灰穹听见锤子声",
     place: "熔巷 · 熔炉广场",
     diff: 3,
+    check: { 交涉: 3, 意志: 2, 力量: 1 }, // 数值：判定权重（要压住三千人，靠嘴和骨头）
     reward: 180,
     points: 70,
     left: "4 天",
@@ -116,6 +119,7 @@ export const tasks = [
     title: "压住港口的谣言",
     place: "灰穹 · 七号栈桥",
     diff: 2,
+    check: { 交涉: 3, 感知: 2, 敏捷: 1 }, // 数值：判定权重（跑码头、打听消息）
     reward: 150,
     points: 60,
     left: "3 天",
@@ -128,6 +132,7 @@ export const tasks = [
     title: "北境的缺口",
     place: "银狮庭 · 铁蹄关",
     diff: 4,
+    check: { 力量: 4, 敏捷: 2, 意志: 2 }, // 数值：判定权重（边境上的硬仗）
     reward: 300,
     points: 120,
     left: "5 天",
@@ -140,6 +145,7 @@ export const tasks = [
     title: "寻人：我的兄弟在井下失踪",
     place: "熔巷 · 竖井十七",
     diff: 2,
+    check: { 感知: 4, 交涉: 2, 敏捷: 1 }, // 数值：判定权重（找人靠眼力和嘴）
     reward: 90,
     points: 40,
     left: "6 天",

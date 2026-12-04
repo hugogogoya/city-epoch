@@ -99,7 +99,7 @@ export default async function GuildPage() {
               </div>
               <div className="card">
                 {active.map((t) => (
-                  <QuestCard key={t.id} task={t} status="active" cost={apCost(t)} />
+                  <QuestCard key={t.id} task={t} status="active" cost={apCost(t)} attrs={ch.attrs} />
                 ))}
               </div>
             </section>
@@ -116,7 +116,7 @@ export default async function GuildPage() {
                   本期已经没有可接的活了。
                 </p>
               ) : (
-                open.map((t) => <QuestCard key={t.id} task={t} status="open" cost={apCost(t)} />)
+                open.map((t) => <QuestCard key={t.id} task={t} status="open" cost={apCost(t)} attrs={ch.attrs} />)
               )}
             </div>
           </section>
@@ -129,7 +129,7 @@ export default async function GuildPage() {
               </div>
               <div className="card">
                 {done.map((t) => (
-                  <QuestCard key={t.id} task={t} status="done" cost={apCost(t)} />
+                  <QuestCard key={t.id} task={t} status="done" cost={apCost(t)} attrs={ch.attrs} />
                 ))}
               </div>
             </section>

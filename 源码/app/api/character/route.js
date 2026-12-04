@@ -12,6 +12,7 @@ import {
   currentYear,
   totalAttrPoints,
 } from "../../../lib/world";
+import { AP_PER_DAY } from "../../../lib/quests";
 
 export async function POST(req) {
   const jar = await cookies();
@@ -81,6 +82,18 @@ export async function POST(req) {
   };
 
   store.users[phone].character = character;
+
+  // 建号时就把数值初始化好，免得数据文件里缺字段
+  if (!store.users[phone].stats) {
+    store.users[phone].stats = {
+      ap: AP_PER_DAY, // 数值：初始行动点
+      apAt: Date.now(), // 数值：行动点计时起点
+      points: 0, // 数值：初始任务点
+      gold: 0, // 数值：初始金币
+    };
+  }
+  if (!store.users[phone].quests) store.users[phone].quests = {};
+
   writeStore(store);
 
   return Response.json({ ok: true, character });
