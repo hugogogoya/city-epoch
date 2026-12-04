@@ -89,19 +89,19 @@ export function taskNeed(diff) {
   return 3 + (diff - 1) * 1.5;
 }
 
-// 数值：成功率 = 50% + (综合检定值 − 门槛) × 13%，夹在 10%–95% 之间
+// 数值：成功率 = 50% + (综合检定值 − 门槛) × 13% + 称号加成，夹在 10%–95% 之间
 // 想整体调难/调易：改 0.13（系数）或 0.5（基准）
-export function successChance(attrs, task) {
+export function successChance(attrs, task, titleBonus = 0) {
   const value = checkValue(attrs, task.check);
-  const p = 0.5 + (value - taskNeed(task.diff)) * 0.13;
+  const p = 0.5 + (value - taskNeed(task.diff)) * 0.13 + titleBonus;
   return Math.max(0.1, Math.min(0.95, p));
 }
 
-// 真的掷一次骰子
-export function rollTask(attrs, task) {
+// 真的掷一次骰子（titleBonus 是称号加成）
+export function rollTask(attrs, task, titleBonus = 0) {
   const value = checkValue(attrs, task.check);
   const need = taskNeed(task.diff);
-  const chance = successChance(attrs, task);
+  const chance = successChance(attrs, task, titleBonus);
   const success = Math.random() < chance;
   return { success, chance, value, need };
 }

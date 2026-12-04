@@ -7,6 +7,7 @@ const items = [
   { href: "/", label: "城门" },
   { href: "/cities", label: "城邦" },
   { href: "/guild", label: "冒险家工会" },
+  { href: "/shop", label: "行商" },
   { href: "/char", label: "我的角色" },
 ];
 

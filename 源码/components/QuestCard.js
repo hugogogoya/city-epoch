@@ -5,14 +5,17 @@ import { useRouter } from "next/navigation";
 import { successChance, checkValue } from "../lib/quests";
 
 // 任务卡：显示难度、消耗、奖励、判定属性与成功率，并提供三个按钮
-export default function QuestCard({ task, status, cost, attrs }) {
+export default function QuestCard({ task, status, cost, attrs, bonus = 0, points = 0 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [result, setResult] = useState(null); // 交付后的判定结果
 
-  // 数值：按玩家的六维算出这一单的成功率（百分比）
-  const chance = Math.round(successChance(attrs, task) * 100);
+  const need = task.minPoints || 0; // 数值：这个任务要求多少任务点
+  const locked = points < need;
+
+  // 数值：按"六维 + 装备"算出的成功率，再加称号加成
+  const chance = Math.round(successChance(attrs, task, bonus) * 100);
   const value = checkValue(attrs, task.check).toFixed(1);
 
   // 文案：把权重翻成"工艺 3 · 意志 2"这种可读的样子
@@ -35,17 +38,18 @@ export default function QuestCard({ task, status, cost, attrs }) {
       setMsg(d.error || "失败了");
       return;
     }
-    if (action === "deliver" && d.result) {
-      setResult(d.result);
-    }
+    if (action === "deliver" && d.result) setResult(d.result);
     router.refresh();
   }
 
   return (
-    <div className="task">
+    <div className={locked ? "task task-locked" : "task"}>
       <div className="seal">{task.seal}</div>
       <div>
-        <h4>{task.title}</h4>
+        <h4>
+          {task.title}
+          {need > 0 && <span className="task-gate">高阶 · 需 {need} 任务点</span>}
+        </h4>
         <div className="meta">
           <span className="tag">{task.kind}任务</span>
           <span>{task.place}</span>
@@ -57,10 +61,10 @@ export default function QuestCard({ task, status, cost, attrs }) {
         </div>
         <div className="desc">{task.desc}</div>
 
-        {/* 判定信息：看重哪几维、你现在的成功率 */}
         <div className="check-line">
           判定 {checkText} · 你的检定值 <b>{value}</b> · 成功率{" "}
           <b style={{ color: chance >= 70 ? "var(--seal)" : "inherit" }}>{chance}%</b>
+          {bonus > 0 && <span className="muted">（含称号 +{Math.round(bonus * 100)}%）</span>}
         </div>
 
         {msg && <div className="form-err" style={{ marginTop: 8 }}>{msg}</div>}
@@ -92,6 +96,8 @@ export default function QuestCard({ task, status, cost, attrs }) {
           </>
         ) : status === "done" ? (
           <div className="left">已完成</div>
+        ) : locked ? (
+          <div className="left">还差 {need - points} 点</div>
         ) : (
           <>
             <div className="quest-actions">

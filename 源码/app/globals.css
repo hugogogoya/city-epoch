@@ -819,3 +819,54 @@ tr:last-child td { border-bottom: none; }
   background: rgba(125, 43, 34, 0.08);
   color: var(--seal);
 }
+
+/* ---------- 商店 ---------- */
+.item-card { display: flex; flex-direction: column; gap: 8px; }
+.item-card.on { border-color: var(--seal); box-shadow: inset 0 0 0 1px var(--seal); }
+
+.item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.item-head h4 {
+  margin: 0; font-family: KaiTi, serif; font-size: 19px; letter-spacing: 2px;
+}
+.item-tag {
+  font-size: 11px; letter-spacing: 1px; color: var(--seal);
+  border: 1px solid rgba(125, 43, 34, 0.4); padding: 1px 7px; border-radius: 2px;
+}
+
+.item-desc { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.75; min-height: 44px; }
+
+.item-bonus { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.item-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--line-soft);
+}
+
+.price { font-family: KaiTi, serif; font-size: 18px; color: var(--seal); }
+
+/* ---------- 高阶任务 ---------- */
+.task-locked { opacity: 0.55; }
+.task-locked .seal { border-color: var(--line); color: var(--ink-2); }
+
+.task-gate {
+  margin-left: 10px; font-size: 11px; letter-spacing: 1px; color: var(--seal);
+  border: 1px solid rgba(125, 43, 34, 0.35); padding: 1px 7px; border-radius: 2px;
+  vertical-align: middle; font-weight: 400;
+}
+
+/* ---------- 称号 / 装备 ---------- */
+.title-big {
+  font-family: KaiTi, serif; font-size: 30px; letter-spacing: 4px;
+  color: var(--seal); margin-top: 4px;
+}
+
+.equip-row {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 9px 0; border-bottom: 1px dashed var(--line-soft);
+  font-size: 13.5px;
+}
+.equip-row:last-child { border-bottom: none; }
+
+.equip-slot { width: 42px; color: var(--gold); font-size: 12px; letter-spacing: 2px; }
+.equip-name { flex: 1; color: var(--ink); }
+.equip-bonus { color: var(--seal); font-size: 12.5px; letter-spacing: 1px; }

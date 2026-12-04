@@ -13,6 +13,8 @@ import {
 } from "../../lib/world";
 import { refillAp, AP_PER_DAY } from "../../lib/quests";
 import FactionPicker from "../../components/FactionPicker";
+import { titleOf, nextTitle } from "../../lib/titles";
+import { SLOTS, ITEM_MAP, equippedOf } from "../../lib/items";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,9 @@ export default async function CharPage() {
 
   const stats = refillAp(user);
   const ap = canJoin ? stats.ap : 0; // 未成年没有行动点
+  const title = titleOf(stats.points); // 当前称号
+  const next = nextTitle(stats.points); // 下一个称号（用来显示还差多少）
+  const eq = equippedOf(user); // 当前装备
 
   return (
     <>
@@ -154,6 +159,50 @@ export default async function CharPage() {
             <p className="muted" style={{ marginTop: 6, marginBottom: 0 }}>
               任务点不会减少，它是你在这个世界留下的痕迹。
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- 称号与装备 ---------- */}
+      <section className="section">
+        <div className="grid-2">
+          <div className="card">
+            <div className="board-title">
+              <h3>称号</h3>
+              <span>{stats.points} 任务点</span>
+            </div>
+            <div className="title-big">{title.name}</div>
+            <p className="muted" style={{ margin: "6px 0 0" }}>
+              接任务成功率 {title.bonus > 0 ? `+${Math.round(title.bonus * 100)}%` : "无加成"}
+              {next
+                ? ` · 还差 ${next.min - stats.points} 点升「${next.name}」`
+                : " · 已经是最高称号"}
+            </p>
+          </div>
+
+          <div className="card">
+            <div className="board-title">
+              <h3>装备</h3>
+              <a href="/shop" className="link" style={{ fontSize: 12 }}>
+                去行商
+              </a>
+            </div>
+            {SLOTS.map((slot) => {
+              const item = ITEM_MAP[eq[slot]];
+              return (
+                <div className="equip-row" key={slot}>
+                  <span className="equip-slot">{slot}</span>
+                  <span className="equip-name">{item ? item.name : "空着"}</span>
+                  <span className="equip-bonus">
+                    {item
+                      ? Object.entries(item.bonus)
+                          .map(([k, v]) => `${k}+${v}`)
+                          .join("  ")
+                      : ""}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

@@ -5,6 +5,8 @@ import { COOKIE, currentYear, ADULT_AGE } from "../../lib/world";
 import { tasks } from "../../lib/data";
 import { ensureQuests, refillAp, apCost, AP_PER_DAY, TASK_REFRESH_HOURS } from "../../lib/quests";
 import QuestCard from "../../components/QuestCard";
+import { effectiveAttrs } from "../../lib/items";
+import { titleOf } from "../../lib/titles";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,8 @@ export default async function GuildPage() {
   const age = currentYear(store.world) - ch.birthYear; // 当前年龄
   const stats = refillAp(user); // 顺便结算今天的行动点
   const quests = ensureQuests(user);
+  const title = titleOf(stats.points); // 当前称号（给成功率加成）
+  const eff = effectiveAttrs(ch, user); // 六维 + 装备加成
 
   // 按状态分成三组：进行中 / 可接 / 已完成
   const active = tasks.filter((t) => quests[t.id]?.status === "active");
@@ -99,7 +103,7 @@ export default async function GuildPage() {
               </div>
               <div className="card">
                 {active.map((t) => (
-                  <QuestCard key={t.id} task={t} status="active" cost={apCost(t)} attrs={ch.attrs} />
+                  <QuestCard key={t.id} task={t} status="active" cost={apCost(t)} attrs={eff} bonus={title.bonus} points={stats.points} />
                 ))}
               </div>
             </section>
@@ -116,7 +120,7 @@ export default async function GuildPage() {
                   本期已经没有可接的活了。
                 </p>
               ) : (
-                open.map((t) => <QuestCard key={t.id} task={t} status="open" cost={apCost(t)} attrs={ch.attrs} />)
+                open.map((t) => <QuestCard key={t.id} task={t} status="open" cost={apCost(t)} attrs={eff} bonus={title.bonus} points={stats.points} />)
               )}
             </div>
           </section>
@@ -129,7 +133,7 @@ export default async function GuildPage() {
               </div>
               <div className="card">
                 {done.map((t) => (
-                  <QuestCard key={t.id} task={t} status="done" cost={apCost(t)} attrs={ch.attrs} />
+                  <QuestCard key={t.id} task={t} status="done" cost={apCost(t)} attrs={eff} bonus={title.bonus} points={stats.points} />
                 ))}
               </div>
             </section>

@@ -3,6 +3,8 @@ import { readStore, writeStore, getSessionPhone } from "../../../lib/store";
 import { COOKIE, currentYear } from "../../../lib/world";
 import { tasks } from "../../../lib/data";
 import { ensureQuests, refillAp, apCost, rollTask } from "../../../lib/quests";
+import { effectiveAttrs } from "../../../lib/items";
+import { titleOf } from "../../../lib/titles";
 
 export async function POST(req) {
   const jar = await cookies();
@@ -31,6 +33,12 @@ export async function POST(req) {
   if (action === "accept") {
     if (current === "active") return Response.json({ error: "已经在做了" }, { status: 400 });
     if (current === "done") return Response.json({ error: "这一单已经交过了" }, { status: 400 });
+    if (task.minPoints && stats.points < task.minPoints) {
+      return Response.json(
+        { error: `这是高阶任务，需要 ${task.minPoints} 任务点` },
+        { status: 403 },
+      );
+    }
     if (stats.ap < cost) {
       return Response.json({ error: `行动点不够，需要 ${cost} 点` }, { status: 400 });
     }
@@ -39,8 +47,8 @@ export async function POST(req) {
   } else if (action === "deliver") {
     if (current !== "active") return Response.json({ error: "没有接这一单" }, { status: 400 });
 
-    // 交付时按六维判定成败
-    const roll = rollTask(ch.attrs, task);
+    // 交付时按"六维 + 装备"判定成败，并加上称号加成
+    const roll = rollTask(effectiveAttrs(ch, user), task, titleOf(stats.points).bonus);
 
     if (roll.success) {
       quests[task.id] = { status: "done", doneAt: Date.now() };
