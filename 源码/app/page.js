@@ -3,44 +3,43 @@ import { cookies } from "next/headers";
 import { readStore, getSessionPhone } from "../lib/store";
 import { buildBoards, rankOf } from "../lib/boards";
 import { COOKIE, ERA, currentYear, currentSeason, ageOf } from "../lib/world";
-import { worldEvent, cities } from "../lib/data";
+import { worldEvent } from "../lib/data";
 import { stageOf, nextStageOf, todayEvent } from "../lib/worldState";
+import { titleOf } from "../lib/titles";
+import { wantedLevel, WANTED_NAMES, darknetOpen } from "../lib/darknet";
 
-export const dynamic = "force-dynamic"; // 每次打开都重新算榜单，不用缓存
+export const dynamic = "force-dynamic";
 
-// 一张榜单卡：rows 是已经排好序的玩家，最多显示 5 行
-function Board({ title, note, rows, me, unit }) {
+// 文案：把时间戳翻成"刚刚 / 3 分钟前"
+function ago(at) {
+  const m = Math.floor((Date.now() - at) / 60000);
+  if (m < 1) return "刚刚";
+  if (m < 60) return `${m} 分钟前`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} 小时前`;
+  return `${Math.floor(h / 24)} 天前`;
+}
+
+// 侧栏用的小榜单
+function MiniBoard({ title, rows, me, unit, empty }) {
   return (
-    <div className="card">
-      <div className="board-title">
-        <h3>{title}</h3>
-        <span>{note}</span>
-      </div>
-
+    <div className="card side-card">
+      <div className="side-title">{title}</div>
       {rows.length === 0 ? (
-        <p className="muted" style={{ margin: "10px 0 0" }}>
-          还没有人上榜。
-        </p>
+        <p className="muted" style={{ margin: "8px 0 0", fontSize: 12.5 }}>{empty}</p>
       ) : (
-        <table>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={r.phone} className={r.phone === me ? "me-row" : ""}>
-                <td className="rank">{i + 1}</td>
-                <td>
-                  {r.name}
-                  <div className="muted">
-                    {r.race} · {r.city}
-                  </div>
-                </td>
-                <td className="num">
-                  {r.value.toLocaleString()}
-                  {unit}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ol className="mini-list">
+          {rows.map((r, i) => (
+            <li key={r.phone} className={r.phone === me ? "on" : ""}>
+              <span className="mini-rank">{i + 1}</span>
+              <span className="mini-name">{r.name}</span>
+              <span className="mini-val">
+                {r.value.toLocaleString()}
+                {unit}
+              </span>
+            </li>
+          ))}
+        </ol>
       )}
     </div>
   );
@@ -51,142 +50,161 @@ export default async function Home() {
   const phone = getSessionPhone(jar.get(COOKIE)?.value);
   const store = readStore();
   const year = currentYear(store.world);
-  const season = currentSeason(store.world); // 数值：现在是第几赛季
-  const progress = store.world.progress || 0; // 数值：全服世界进度 0–100
-  const stage = stageOf(progress); // 当前阶段
-  const nextStage = nextStageOf(progress); // 下一个阶段
-  const ev = todayEvent(); // 今日事件
+  const season = currentSeason(store.world);
+  const progress = store.world.progress || 0;
+  const stage = stageOf(progress);
+  const nextStage = nextStageOf(progress);
+  const ev = todayEvent();
 
   const boards = buildBoards(store);
-  const myPoints = rankOf(boards.points, phone);
-  const myGold = rankOf(boards.gold, phone);
   const meChar = phone ? store.users[phone]?.character : null;
   const meStats = phone ? store.users[phone]?.stats : null;
+  const meWanted = phone ? wantedLevel(store.users[phone]) : 0;
+  const meTitle = titleOf(meStats?.points || 0);
 
-  // 任务点榜 / 财富榜：取前 5 名，并把名字里的数值换成对应的分数
   const topPoints = boards.points.slice(0, 5).map((p) => ({ ...p, value: p.points }));
   const topGold = boards.gold.slice(0, 5).map((p) => ({ ...p, value: p.gold }));
 
-  // ---------- 新手引导：四件事，做完就自动消失 ----------
-  const myMsgs = (store.messages || []).some((m) => m.phone === phone);
-  const myOwned = (store.users[phone]?.owned || []).length;
+  const messages = [...(store.messages || [])].reverse(); // 最新的在上面
+  const latest = messages.slice(0, 6);
+
+  // 新手引导：四件事
+  const myOwned = (phone && store.users[phone]?.owned?.length) || 0;
   const steps = [
-    { done: Boolean(meChar?.faction), text: "在角色页选一个阵营", href: "/char" },
-    { done: (meStats?.points || 0) > 0, text: "在工会完成第一个任务", href: "/guild" },
-    { done: myOwned > 0, text: "在行商买第一件装备", href: "/shop" },
-    { done: myMsgs, text: "去酒馆说一句话", href: "/tavern" },
+    { done: Boolean(meChar?.faction), text: "选一个阵营", href: "/char" },
+    { done: (meStats?.points || 0) > 0, text: "完成第一个任务", href: "/guild" },
+    { done: myOwned > 0, text: "买第一件装备", href: "/shop" },
+    { done: messages.some((m) => m.phone === phone), text: "去酒馆说一句", href: "/tavern" },
   ];
   const doneCount = steps.filter((s) => s.done).length;
+  const darkOpen = darknetOpen(store.users[phone] || {});
 
   return (
     <>
-      {/* ---------- 本期世界事件（文案在 lib/data.js 的 worldEvent） ---------- */}
-      <section className="hero">
-        <div className="kicker">
-          {worldEvent.period}　·　还剩 {worldEvent.daysLeft} 天
+      {/* ================= 顶部标题条 ================= */}
+      <section className="forum-banner">
+        <div>
+          <div className="kicker">
+            {ERA} {year} 年　·　第 {season} 赛季
+          </div>
+          <h1 className="forum-title">城邦纪元</h1>
+          <div className="forum-sub">悬赏　·　暗网　·　红名　·　一座会变的城</div>
         </div>
-        <h1>{worldEvent.title}</h1>
-        <div className="sub">本期世界事件</div>
-        <p className="lead">{worldEvent.lead}</p>
-        <p className="ask">{worldEvent.ask}</p>
-        <div className="rule">悬赏　·　暗网　·　红名</div>
+
+        <div className="banner-today">
+          <div className="banner-today-k">今日之事</div>
+          <div className="banner-today-t">{ev.title}</div>
+          <div className="banner-today-d">{ev.desc}</div>
+        </div>
       </section>
 
-      {/* ---------- 新手引导（四件事做完就消失） ---------- */}
-      {doneCount < 4 && (
-        <section className="section" style={{ marginTop: 22 }}>
-          <div className="card guide-card">
-            <div className="board-title">
-              <h3>从这里开始</h3>
+      {/* ================= 三栏 ================= */}
+      <div className="forum">
+        {/* ---------- 左栏：排行榜 ---------- */}
+        <aside className="col-side">
+          <MiniBoard title="任务点榜" rows={topPoints} me={phone} unit="" empty="还没有人上榜" />
+          <MiniBoard title="财富榜" rows={topGold} me={phone} unit=" 金" empty="还没有人上榜" />
+        </aside>
+
+        {/* ---------- 中栏：正文 ---------- */}
+        <main className="col-main">
+          {/* 置顶帖 = 本期赛季主题 */}
+          <article className="card pinned">
+            <div className="pinned-tag">置顶 · 本期赛季主题</div>
+            <h2 className="pinned-title">{worldEvent.title}</h2>
+            <p className="pinned-lead">{worldEvent.lead}</p>
+
+            <div className="world-track">
+              <div className="world-fill" style={{ width: `${Math.min(100, progress)}%` }} />
+            </div>
+
+            <div className="pinned-foot">
               <span>
-                {doneCount} / {steps.length}
+                世界进度 {Math.round(progress)}%　·　{stage.name}
+              </span>
+              <span className="muted">
+                {nextStage
+                  ? `再有 ${Math.ceil(nextStage.at - progress)} 点进入「${nextStage.name}」`
+                  : "这一期已走到头"}
+              </span>
+            </div>
+            <p className="pinned-text">{stage.text}</p>
+          </article>
+
+          {/* 版块导航 */}
+          <section className="board-grid">
+            <Link href="/guild" className="board-card">
+              <span className="board-seal">工</span>
+              <span className="board-name">冒险家工会</span>
+              <span className="board-desc">接活、交货、攒任务点</span>
+            </Link>
+            <Link href="/shop" className="board-card">
+              <span className="board-seal">商</span>
+              <span className="board-name">行商</span>
+              <span className="board-desc">十件装备，三个槽位</span>
+            </Link>
+            <Link href="/tavern" className="board-card">
+              <span className="board-seal">酒</span>
+              <span className="board-name">酒馆</span>
+              <span className="board-desc">{messages.length} 条留言</span>
+            </Link>
+            <Link href="/char" className="board-card">
+              <span className="board-seal">我</span>
+              <span className="board-name">我的角色</span>
+              <span className="board-desc">六维、称号、装备</span>
+            </Link>
+            <Link href="/cities" className="board-card">
+              <span className="board-seal">城</span>
+              <span className="board-name">四座城邦</span>
+              <span className="board-desc">灰穹 · 熔巷 · 银狮庭 · 德维里亚</span>
+            </Link>
+            <Link href="/darknet" className={darkOpen ? "board-card" : "board-card dim"}>
+              <span className="board-seal">幽</span>
+              <span className="board-name">幽巷</span>
+              <span className="board-desc">{darkOpen ? "有引荐，进得去" : "？"}</span>
+            </Link>
+          </section>
+
+          {/* 酒馆最新 */}
+          <section className="card feed">
+            <div className="feed-head">
+              <h3>酒馆 · 最新</h3>
+              <Link href="/tavern" className="link" style={{ fontSize: 12 }}>
+                去说一句 →
+              </Link>
+            </div>
+
+            {latest.length === 0 ? (
+              <p className="muted" style={{ margin: "10px 0 0" }}>
+                还没有人说话。第一个开口的人会被记住。
+              </p>
+            ) : (
+              latest.map((m) => (
+                <div className="post" key={m.id}>
+                  <div className="post-ava">{m.name.slice(0, 1)}</div>
+                  <div className="post-main">
+                    <div className="post-head">
+                      <b>{m.name}</b>
+                      <span className="muted">
+                        {m.race} · {ago(m.at)}
+                      </span>
+                    </div>
+                    <div className="post-body">{m.text}</div>
+                  </div>
+                </div>
+              ))
+            )}
+          </section>
+
+          {/* 通缉榜 */}
+          <section className="card feed">
+            <div className="feed-head">
+              <h3>通缉</h3>
+              <span className="muted" style={{ fontSize: 12 }}>
+                {boards.blood.length} 人在榜
               </span>
             </div>
 
-            {steps.map((s) => (
-              <a
-                key={s.text}
-                href={s.href}
-                className={s.done ? "guide-step done" : "guide-step"}
-              >
-                <span className="guide-dot">{s.done ? "✓" : "○"}</span>
-                <span className="guide-text">{s.text}</span>
-                <span className="guide-go">{s.done ? "" : "→"}</span>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ---------- 世界的进展（全服共享） ---------- */}
-      <section className="section" style={{ marginTop: 26 }}>
-        <div className="card">
-          <div className="board-title">
-            <h3>世界的进展</h3>
-            <span>
-              {Math.round(progress)}% · {stage.name}
-            </span>
-          </div>
-
-          <div className="world-track">
-            <div className="world-fill" style={{ width: `${Math.min(100, progress)}%` }} />
-          </div>
-
-          <p className="world-text">{stage.text}</p>
-
-          <p className="muted" style={{ margin: "8px 0 0", fontSize: 12.5 }}>
-            {nextStage
-              ? `再有 ${Math.ceil(nextStage.at - progress)} 点，会进入「${nextStage.name}」`
-              : "这一期已经走到头了"}
-            　·　完成「世界任务」可以推进它，所有人都算数。
-          </p>
-
-          <p className="muted" style={{ margin: "6px 0 0", fontSize: 12.5 }}>
-            今日之事：<b style={{ color: "var(--seal)" }}>{ev.title}</b> —— {ev.desc}
-          </p>
-        </div>
-      </section>
-
-      {/* ---------- 我的战绩 ---------- */}
-      <section className="section" style={{ marginTop: 26 }}>
-        <div className="card stat-bar">
-          <div className="stat-cell">
-            <div className="stat-k">你是</div>
-            <div className="stat-v" style={{ fontSize: 20 }}>
-              {meChar ? meChar.name : "还没有角色"}
-            </div>
-          </div>
-          <div className="stat-cell">
-            <div className="stat-k">年龄</div>
-            <div className="stat-v">
-              {meChar ? ageOf(meChar, store.world) : "—"} <span className="stat-sub">岁</span>
-            </div>
-          </div>
-          <div className="stat-cell">
-            <div className="stat-k">任务点排名</div>
-            <div className="stat-v">
-              {myPoints ? `第 ${myPoints} 名` : "未上榜"}
-              <span className="stat-sub"> / {boards.total} 人</span>
-            </div>
-          </div>
-          <div className="stat-cell">
-            <div className="stat-k">财富排名</div>
-            <div className="stat-v">{myGold ? `第 ${myGold} 名` : "未上榜"}</div>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- 三张榜 ---------- */}
-      <section className="section">
-        <div className="grid-3">
-          <Board title="任务点榜" note="累计" rows={topPoints} me={phone} unit="" />
-          <Board title="财富榜" note="金" rows={topGold} me={phone} unit=" 金" />
-
-          <div className="card">
-            <div className="board-title">
-              <h3>血榜</h3>
-              <span>通缉</span>
-            </div>
             {boards.blood.length === 0 ? (
               <p className="muted" style={{ margin: "10px 0 0" }}>
                 还没有人被悬赏。等第一单暗杀落地，这里就会有人。
@@ -209,71 +227,72 @@ export default async function Home() {
                 </tbody>
               </table>
             )}
-          </div>
-        </div>
-      </section>
+          </section>
+        </main>
 
-      {/* ---------- 四座城邦（内容在 lib/data.js 的 cities） ---------- */}
-      <section className="section">
-        <div className="section-title">
-          <h2>四座城邦</h2>
-          <span className="note">
-            第 {season} 赛季 · {ERA} {year} 年
-          </span>
-        </div>
-        <div className="grid-4">
-          {cities.map((c) => (
-            <Link
-              key={c.id}
-              href="/cities"
-              className="card city"
-              style={{ textDecoration: "none", color: "inherit" }}
-            >
-              <div className={`tone tone-${c.tone}`} />
-              <h3>{c.name}</h3>
-              <div className="sub">{c.sub}</div>
-              <p className="tagline" style={{ fontSize: 14 }}>
-                {c.tagline}
+        {/* ---------- 右栏：我的状态 ---------- */}
+        <aside className="col-side">
+          <div className="card side-card me-card">
+            <div className="side-title">我</div>
+            {meChar ? (
+              <>
+                <div className="me-name">{meChar.name}</div>
+                <div className="me-meta">
+                  {meChar.raceName} · {ageOf(meChar, store.world)} 岁 ·{" "}
+                  {meChar.faction ? "已入阵营" : "未入阵营"}
+                </div>
+                <div className="me-stats">
+                  <span>金币 {meStats?.gold ?? 0}</span>
+                  <span>任务点 {meStats?.points ?? 0}</span>
+                </div>
+                <div className="me-stats">
+                  <span>称号 {meTitle.name}</span>
+                  <span className={meWanted > 0 ? "wanted-on" : ""}>
+                    通缉 {WANTED_NAMES[meWanted]}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <p className="muted" style={{ margin: "8px 0 0" }}>
+                还没有角色。
               </p>
-            </Link>
-          ))}
-        </div>
-      </section>
+            )}
+          </div>
 
-      {/* ---------- 开发进度 ---------- */}
-      <section className="section">
-        <div className="section-title">
-          <h2>开发进度</h2>
-          <span className="note">每推进一步就换一次</span>
-        </div>
-        <div className="steps">
-          <div className="step done">
-            <div className="no">步骤一</div>
-            <div className="tt">能看的骨架</div>
-            <div className="st">已完成</div>
+          {doneCount < 4 && (
+            <div className="card side-card">
+              <div className="side-title">
+                从这里开始　{doneCount}/{steps.length}
+              </div>
+              {steps.map((s) => (
+                <Link
+                  key={s.text}
+                  href={s.href}
+                  className={s.done ? "guide-step done" : "guide-step"}
+                >
+                  <span className="guide-dot">{s.done ? "✓" : "○"}</span>
+                  <span className="guide-text" style={{ fontSize: 13 }}>
+                    {s.text}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          <div className="card side-card">
+            <div className="side-title">世界</div>
+            <div className="world-track" style={{ margin: "10px 0" }}>
+              <div className="world-fill" style={{ width: `${Math.min(100, progress)}%` }} />
+            </div>
+            <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>
+              {Math.round(progress)}% · {stage.name}
+            </p>
+            <p className="muted" style={{ margin: "6px 0 0", fontSize: 12.5 }}>
+              今日：{ev.title}
+            </p>
           </div>
-          <div className="step done">
-            <div className="no">步骤二</div>
-            <div className="tt">密码门与角色</div>
-            <div className="st">已完成</div>
-          </div>
-          <div className="step done">
-            <div className="no">步骤三</div>
-            <div className="tt">接任务</div>
-            <div className="st">已完成</div>
-          </div>
-          <div className="step done">
-            <div className="no">步骤四</div>
-            <div className="tt">真实榜单</div>
-            <div className="st">已完成 · 你正在看</div>
-          </div>
-          <div className="step">
-            <div className="no">步骤五</div>
-            <div className="tt">暗网与暗杀</div>
-            <div className="st">待开始</div>
-          </div>
-        </div>
-      </section>
+        </aside>
+      </div>
     </>
   );
 }

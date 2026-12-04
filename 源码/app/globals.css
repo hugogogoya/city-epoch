@@ -1031,3 +1031,143 @@ tr:last-child td { border-bottom: none; }
 .wanted-on { color: var(--seal); }
 
 .task-gate.danger { border-color: rgba(125, 43, 34, 0.6); color: var(--seal); background: rgba(125, 43, 34, 0.06); }
+
+/* ==========================================================
+   论坛式主页
+   ========================================================== */
+.forum-banner {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+  padding: 34px 0 20px;
+  border-bottom: 3px double var(--line);
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.forum-title {
+  font-family: KaiTi, STKaiti, serif;
+  font-size: clamp(34px, 4.6vw, 52px);
+  letter-spacing: 10px;
+  margin: 6px 0 6px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.forum-sub { font-size: 13px; letter-spacing: 4px; color: var(--ink-2); opacity: 0.85; }
+
+.banner-today {
+  max-width: 320px; padding: 12px 16px;
+  border: 1px solid var(--line); border-left: 3px solid var(--gold);
+  background: rgba(255, 255, 255, 0.35); border-radius: 2px;
+}
+.banner-today-k { font-size: 11px; letter-spacing: 3px; color: var(--gold); }
+.banner-today-t { font-family: KaiTi, serif; font-size: 18px; color: var(--seal); margin: 4px 0 2px; }
+.banner-today-d { font-size: 12px; color: var(--ink-2); line-height: 1.7; }
+
+.forum {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 220px;
+  gap: 18px;
+  align-items: start;
+}
+
+.col-side { display: flex; flex-direction: column; gap: 16px; }
+.col-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+.side-card { padding: 14px 16px; }
+
+.side-title {
+  font-family: KaiTi, serif; font-size: 15px; letter-spacing: 3px; color: var(--ink);
+  padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); margin-bottom: 8px;
+}
+
+/* ---------- 侧栏小榜单 ---------- */
+.mini-list { list-style: none; margin: 0; padding: 0; }
+.mini-list li {
+  display: flex; align-items: baseline; gap: 6px;
+  padding: 5px 0; font-size: 12.5px;
+  border-bottom: 1px dashed rgba(160, 135, 95, 0.25);
+}
+.mini-list li:last-child { border-bottom: none; }
+.mini-list li.on { color: var(--seal); font-weight: 700; }
+.mini-rank { width: 14px; color: var(--gold); font-family: KaiTi, serif; }
+.mini-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-val { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mini-list li.on .mini-val { color: var(--seal); }
+
+/* ---------- 置顶帖 ---------- */
+.pinned { border-left: 4px solid var(--seal); padding: 22px 24px; }
+.pinned-tag {
+  display: inline-block; font-size: 11px; letter-spacing: 2px; color: var(--seal);
+  border: 1px solid rgba(125, 43, 34, 0.45); padding: 2px 8px; border-radius: 2px; margin-bottom: 10px;
+}
+.pinned-title {
+  font-family: KaiTi, serif; font-size: 27px; letter-spacing: 2px; line-height: 1.45;
+  margin: 0 0 10px; font-weight: 700;
+}
+.pinned-lead { font-size: 14px; color: var(--ink-2); line-height: 2; margin: 0 0 16px; }
+.pinned-foot {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  font-size: 12.5px; color: var(--ink-2);
+}
+.pinned-text {
+  margin: 10px 0 0; font-family: KaiTi, serif; font-size: 16px; color: var(--seal);
+  letter-spacing: 0.5px; line-height: 1.8;
+}
+
+/* ---------- 版块入口 ---------- */
+.board-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.board-card {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 14px 14px 12px; border: 1px solid var(--line); border-radius: 2px;
+  background: linear-gradient(180deg, #f8eeda, #efe1c6);
+  text-decoration: none; color: inherit;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.board-card:hover { border-color: var(--seal); transform: translateY(-1px); }
+.board-card.dim { opacity: 0.55; }
+.board-seal {
+  width: 26px; height: 26px; display: grid; place-items: center;
+  border: 1.5px solid var(--seal); border-radius: 4px; color: var(--seal);
+  font-family: KaiTi, serif; font-size: 14px; transform: rotate(-4deg); margin-bottom: 6px;
+}
+.board-name { font-family: KaiTi, serif; font-size: 16px; letter-spacing: 2px; }
+.board-desc { font-size: 11.5px; color: var(--ink-2); opacity: 0.85; }
+
+/* ---------- 帖子流 ---------- */
+.feed { padding: 18px 20px; }
+.feed-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding-bottom: 10px; border-bottom: 1px solid var(--line-soft); margin-bottom: 4px;
+}
+.feed-head h3 { margin: 0; font-family: KaiTi, serif; font-size: 18px; letter-spacing: 3px; }
+
+.post { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--line-soft); }
+.post:last-child { border-bottom: none; }
+
+.post-ava {
+  width: 34px; height: 34px; flex: none;
+  display: grid; place-items: center; border: 1px solid var(--line);
+  border-radius: 2px; background: rgba(255, 255, 255, 0.4);
+  font-family: KaiTi, serif; font-size: 16px; color: var(--seal);
+}
+.post-main { min-width: 0; }
+.post-head { font-size: 12.5px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.post-head b { font-family: KaiTi, serif; font-size: 15px; letter-spacing: 1px; color: var(--seal); }
+.post-body { font-size: 13.5px; line-height: 1.85; color: var(--ink); margin-top: 2px; white-space: pre-wrap; }
+
+/* ---------- 我的状态 ---------- */
+.me-name { font-family: KaiTi, serif; font-size: 22px; letter-spacing: 2px; margin: 2px 0 2px; }
+.me-meta { font-size: 11.5px; color: var(--ink-2); }
+.me-stats {
+  display: flex; justify-content: space-between; gap: 8px;
+  font-size: 12px; color: var(--ink-2); margin-top: 8px;
+  padding-top: 8px; border-top: 1px dashed var(--line-soft);
+}
+
+@media (max-width: 1000px) {
+  .forum { grid-template-columns: 1fr; }
+  .col-side { order: 2; }
+  .col-main { order: 1; }
+  .board-grid { grid-template-columns: repeat(2, 1fr); }
+  .banner-today { max-width: none; width: 100%; }
+}
