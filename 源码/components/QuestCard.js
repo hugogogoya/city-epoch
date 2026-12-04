@@ -15,6 +15,7 @@ export default function QuestCard({
   event = null, // 今日事件（可能为 null）
   points = 0, // 数值：玩家的任务点
   progress = 0, // 数值：全服世界进度
+  endpoint = "/api/quests", // 文案：提交到哪个接口（工会 / 暗网）
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -45,7 +46,7 @@ export default function QuestCard({
     setBusy(true);
     setMsg("");
     setResult(null);
-    const r = await fetch("/api/quests", {
+    const r = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, taskId: task.id }),
@@ -69,6 +70,9 @@ export default function QuestCard({
           {needPoints > 0 && <span className="task-gate">高阶 · 需 {needPoints} 任务点</span>}
           {needProgress > 0 && (
             <span className="task-gate">世界进度 {needProgress}</span>
+          )}
+          {task.wanted > 0 && (
+            <span className="task-gate danger">通缉 +{task.wanted}</span>
           )}
         </h4>
         <div className="meta">

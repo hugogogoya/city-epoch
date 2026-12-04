@@ -15,6 +15,8 @@ import { refillAp, AP_PER_DAY } from "../../lib/quests";
 import FactionPicker from "../../components/FactionPicker";
 import { titleOf, nextTitle } from "../../lib/titles";
 import { SLOTS, ITEM_MAP, equippedOf, effectiveAttrs } from "../../lib/items";
+import { wantedLevel, WANTED_NAMES, washCost } from "../../lib/darknet";
+import WashButton from "../../components/WashButton";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +41,8 @@ export default async function CharPage() {
   const next = nextTitle(stats.points); // 下一个称号（用来显示还差多少）
   const eq = equippedOf(user); // 当前装备
   const eff = effectiveAttrs(ch, user); // 六维 + 装备加成（判定用的就是这一份）
+  const wanted = wantedLevel(user); // 数值：通缉等级
+  const wash = washCost(user); // 数值：洗白一级的价钱
 
   return (
     <>
@@ -179,6 +183,16 @@ export default async function CharPage() {
                 ? ` · 还差 ${next.min - stats.points} 点升「${next.name}」`
                 : " · 已经是最高称号"}
             </p>
+
+            <div className="wanted-line">
+              通缉：
+              <b className={wanted > 0 ? "wanted-on" : ""}>
+                {WANTED_NAMES[wanted]}
+                {wanted > 0 ? ` · ${wanted} 级` : ""}
+              </b>
+              {wanted > 0 && <span className="muted">（所有任务成功率 −{wanted * 3}%）</span>}
+            </div>
+            <WashButton cost={wash} level={wanted} />
           </div>
 
           <div className="card">

@@ -988,3 +988,46 @@ tr:last-child td { border-bottom: none; }
 }
 
 .event-effect b { color: var(--seal); font-size: 14px; }
+
+/* ---------- 新手引导 ---------- */
+.guide-card { border-left: 3px solid var(--seal); }
+
+.guide-step {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px dashed var(--line-soft);
+  text-decoration: none; color: var(--ink); font-size: 14px;
+}
+.guide-step:last-of-type { border-bottom: none; }
+.guide-step:hover .guide-text { color: var(--seal); }
+.guide-step.done { opacity: 0.5; }
+
+.guide-dot {
+  width: 22px; height: 22px; flex: none; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 50%; font-size: 12px; color: var(--gold);
+}
+.guide-step.done .guide-dot { border-color: var(--seal); color: var(--seal); }
+
+.guide-text { flex: 1; letter-spacing: 0.5px; }
+.guide-go { color: var(--gold); font-size: 13px; }
+
+/* ---------- 酒馆 ---------- */
+.tavern-input { resize: vertical; line-height: 1.8; font-size: 14.5px; }
+
+.msg { padding: 14px 0; border-bottom: 1px dashed var(--line-soft); }
+.msg:last-child { border-bottom: none; }
+.msg-head { font-size: 13px; margin-bottom: 4px; }
+.msg-head b { font-family: KaiTi, serif; font-size: 16px; letter-spacing: 1px; color: var(--seal); }
+.msg-body { font-size: 14.5px; line-height: 1.9; color: var(--ink); white-space: pre-wrap; }
+
+/* ---------- 暗网引荐进度 ---------- */
+.gate-track {
+  height: 8px; background: rgba(200, 170, 110, 0.18);
+  border-radius: 4px; overflow: hidden; margin: 18px 0;
+}
+.gate-fill { height: 100%; background: linear-gradient(90deg, #7d2b22, #c9a267); }
+
+/* ---------- 通缉 ---------- */
+.wanted-line { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+.wanted-on { color: var(--seal); }
+
+.task-gate.danger { border-color: rgba(125, 43, 34, 0.6); color: var(--seal); background: rgba(125, 43, 34, 0.06); }

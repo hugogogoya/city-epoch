@@ -6,6 +6,7 @@ import { ensureQuests, refillAp, apCost, rollTask } from "../../../lib/quests";
 import { effectiveAttrs } from "../../../lib/items";
 import { titleOf } from "../../../lib/titles";
 import { todayEvent, eventBonus, PROGRESS_MAX, PROGRESS_DIVISOR } from "../../../lib/worldState";
+import { wantedPenalty } from "../../../lib/darknet";
 
 export async function POST(req) {
   const jar = await cookies();
@@ -56,7 +57,8 @@ export async function POST(req) {
 
     // 交付时按"六维 + 装备"判定成败，并加上称号加成与今日事件修正
     const ev = todayEvent();
-    const bonus = titleOf(stats.points).bonus + eventBonus(ev, task);
+    const bonus =
+      titleOf(stats.points).bonus + eventBonus(ev, task) + wantedPenalty(user);
     const roll = rollTask(effectiveAttrs(ch, user), task, bonus);
 
     if (roll.success) {

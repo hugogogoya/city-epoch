@@ -67,6 +67,17 @@ export default async function Home() {
   const topPoints = boards.points.slice(0, 5).map((p) => ({ ...p, value: p.points }));
   const topGold = boards.gold.slice(0, 5).map((p) => ({ ...p, value: p.gold }));
 
+  // ---------- 新手引导：四件事，做完就自动消失 ----------
+  const myMsgs = (store.messages || []).some((m) => m.phone === phone);
+  const myOwned = (store.users[phone]?.owned || []).length;
+  const steps = [
+    { done: Boolean(meChar?.faction), text: "在角色页选一个阵营", href: "/char" },
+    { done: (meStats?.points || 0) > 0, text: "在工会完成第一个任务", href: "/guild" },
+    { done: myOwned > 0, text: "在行商买第一件装备", href: "/shop" },
+    { done: myMsgs, text: "去酒馆说一句话", href: "/tavern" },
+  ];
+  const doneCount = steps.filter((s) => s.done).length;
+
   return (
     <>
       {/* ---------- 本期世界事件（文案在 lib/data.js 的 worldEvent） ---------- */}
@@ -80,6 +91,32 @@ export default async function Home() {
         <p className="ask">{worldEvent.ask}</p>
         <div className="rule">悬赏　·　暗网　·　红名</div>
       </section>
+
+      {/* ---------- 新手引导（四件事做完就消失） ---------- */}
+      {doneCount < 4 && (
+        <section className="section" style={{ marginTop: 22 }}>
+          <div className="card guide-card">
+            <div className="board-title">
+              <h3>从这里开始</h3>
+              <span>
+                {doneCount} / {steps.length}
+              </span>
+            </div>
+
+            {steps.map((s) => (
+              <a
+                key={s.text}
+                href={s.href}
+                className={s.done ? "guide-step done" : "guide-step"}
+              >
+                <span className="guide-dot">{s.done ? "✓" : "○"}</span>
+                <span className="guide-text">{s.text}</span>
+                <span className="guide-go">{s.done ? "" : "→"}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ---------- 世界的进展（全服共享） ---------- */}
       <section className="section" style={{ marginTop: 26 }}>
@@ -148,11 +185,30 @@ export default async function Home() {
           <div className="card">
             <div className="board-title">
               <h3>血榜</h3>
-              <span>通缉赏金</span>
+              <span>通缉</span>
             </div>
-            <p className="muted" style={{ margin: "10px 0 0" }}>
-              还没有人被悬赏。等第一单暗杀落地，这里就会有人。
-            </p>
+            {boards.blood.length === 0 ? (
+              <p className="muted" style={{ margin: "10px 0 0" }}>
+                还没有人被悬赏。等第一单暗杀落地，这里就会有人。
+              </p>
+            ) : (
+              <table>
+                <tbody>
+                  {boards.blood.slice(0, 5).map((p, i) => (
+                    <tr key={p.phone} className={p.phone === phone ? "me-row" : ""}>
+                      <td className="rank">{i + 1}</td>
+                      <td>
+                        {p.name}
+                        <div className="muted">
+                          {p.wantedName} · {p.city}
+                        </div>
+                      </td>
+                      <td className="num">{p.wanted} 级</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
       </section>

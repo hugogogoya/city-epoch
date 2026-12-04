@@ -4,6 +4,7 @@
 // ============================================================
 
 import { FACTIONS } from "./world";
+import { wantedLevel, WANTED_NAMES } from "./darknet";
 
 // 把档案里的所有玩家整理成一张表
 export function listPlayers(store) {
@@ -19,6 +20,8 @@ export function listPlayers(store) {
       city,
       points: user.stats?.points || 0, // 数值：任务点
       gold: user.stats?.gold || 0, // 数值：金币
+      wanted: wantedLevel(user), // 数值：通缉等级 0–3
+      wantedName: WANTED_NAMES[wantedLevel(user)], // 文案：通缉等级的名字
     });
   }
   return out;
@@ -30,11 +33,14 @@ export function buildBoards(store) {
 
   const points = [...players].sort((a, b) => b.points - a.points); // 按任务点从高到低
   const gold = [...players].sort((a, b) => b.gold - a.gold); // 按金币从高到低
+  const blood = players
+    .filter((p) => p.wanted > 0) // 有通缉才上血榜
+    .sort((a, b) => b.wanted - a.wanted || b.points - a.points);
 
   return {
     points,
     gold,
-    blood: [], // 文案占位：还没有人能上血榜
+    blood, // 血榜：有通缉的人
     total: players.length,
   };
 }
