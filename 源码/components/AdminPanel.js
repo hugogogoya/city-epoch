@@ -147,6 +147,18 @@ export default function AdminPanel({ world, players }) {
               <p className="muted" style={{ marginTop: 10, marginBottom: 0, fontSize: 12 }}>
                 25 / 50 / 75 会分别解锁新的世界任务与首页文案。
               </p>
+
+              <div style={{ marginTop: 14 }}>
+                <button
+                  className="btn-small ghost"
+                  onClick={() => worldAction({ action: "settle" })}
+                >
+                  立即结算本赛季
+                </button>
+                <p className="muted" style={{ marginTop: 8, marginBottom: 0, fontSize: 12 }}>
+                  会把任务点清零、通缉大赦、任务清空，并记入名人堂。
+                </p>
+              </div>
             </div>
           </div>
           {notice && <div className="form-err" style={{ marginTop: 10 }}>{notice}</div>}

@@ -12,8 +12,9 @@ const items = [
   { href: "/char", label: "我的角色" },
 ];
 
-export default function Nav() {
+export default function Nav({ unread = 0, name = "" }) {
   const path = usePathname();
+
   return (
     <header className="topbar">
       <div className="wrap bar">
@@ -21,6 +22,7 @@ export default function Nav() {
           <span className="seal-mini">城</span>
           <span>城邦纪元</span>
         </Link>
+
         <nav className="links">
           {items.map((i) => (
             <Link
@@ -39,6 +41,21 @@ export default function Nav() {
             幽巷
           </Link>
         </nav>
+
+        <div className="nav-right">
+          <Link href="/friends" className={path === "/friends" ? "nav-icon on" : "nav-icon"} title="人">
+            人
+          </Link>
+          <Link href="/mail" className={path === "/mail" ? "nav-icon on" : "nav-icon"} title="邮箱">
+            信
+            {unread > 0 && <span className="badge">{unread}</span>}
+          </Link>
+          {name && (
+            <Link href="/char" className="nav-me" title="我的角色">
+              {name}
+            </Link>
+          )}
+        </div>
       </div>
     </header>
   );

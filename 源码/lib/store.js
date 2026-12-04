@@ -18,11 +18,14 @@ function empty() {
       launchAt: now, // 数值：开服时间戳，全服共用的时间起点
       season: 1, // 数值：第几赛季
       progress: 0, // 数值：世界进度 0–100（全服共享，完成世界任务会推进）
+      settledSeason: 1, // 数值：已经结算到第几赛季
     },
     users: {}, // 玩家：键是手机号
     sessions: {}, // 登录会话：键是随机串
     codes: {}, // 验证码：键是手机号（5 分钟过期）
     messages: [], // 酒馆留言：所有人共用一份
+    bounties: [], // 玩家之间的悬赏（PvP）
+    hallOfFame: [], // 历届赛季前三
   };
 }
 

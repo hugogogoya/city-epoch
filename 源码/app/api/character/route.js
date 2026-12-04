@@ -14,6 +14,7 @@ import {
   totalAttrPoints,
 } from "../../../lib/world";
 import { AP_PER_DAY } from "../../../lib/quests";
+import { npcForRace } from "../../../lib/npcs";
 
 export async function POST(req) {
   const jar = await cookies();
@@ -86,6 +87,9 @@ export async function POST(req) {
   };
 
   store.users[phone].character = character;
+
+  // 按种族分配一位导师（系统角色），之后由他发私信做引导
+  store.users[phone].npcId = npcForRace(race.id).id;
 
   // 建号时就把数值初始化好，免得数据文件里缺字段
   if (!store.users[phone].stats) {

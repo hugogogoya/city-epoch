@@ -1171,3 +1171,57 @@ tr:last-child td { border-bottom: none; }
   .board-grid { grid-template-columns: repeat(2, 1fr); }
   .banner-today { max-width: none; width: 100%; }
 }
+
+/* ---------- 顶栏右侧 ---------- */
+.nav-right { display: flex; align-items: center; gap: 14px; margin-left: 18px; }
+
+.nav-icon {
+  position: relative;
+  width: 26px; height: 26px; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 2px;
+  color: var(--ink-2); text-decoration: none; font-size: 13px;
+  font-family: KaiTi, serif;
+}
+.nav-icon:hover { border-color: var(--seal); color: var(--seal); }
+.nav-icon.on { border-color: var(--seal); color: var(--seal); }
+
+.badge {
+  position: absolute; top: -6px; right: -6px;
+  min-width: 15px; height: 15px; padding: 0 3px;
+  display: grid; place-items: center;
+  background: var(--seal); color: #f6e9cf;
+  font-size: 10px; border-radius: 8px; font-family: sans-serif;
+}
+
+.nav-me {
+  font-family: KaiTi, serif; font-size: 14px; letter-spacing: 1px;
+  color: var(--seal); text-decoration: none;
+  border-bottom: 1px dashed rgba(125, 43, 34, 0.4);
+  max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ---------- 邮件 ---------- */
+.mail { margin-bottom: 14px; padding: 18px 20px; }
+.mail-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.mail-from { font-family: KaiTi, serif; font-size: 15px; letter-spacing: 1px; color: var(--seal); }
+.mail-subject { font-family: KaiTi, serif; font-size: 18px; letter-spacing: 1px; margin-bottom: 8px; }
+.mail-body {
+  font-size: 13.5px; line-height: 2; color: var(--ink-2);
+  white-space: pre-wrap; padding-top: 8px; border-top: 1px dashed var(--line-soft);
+}
+
+/* ---------- 导师卡片 ---------- */
+.npc-card { display: flex; align-items: center; gap: 14px; }
+.npc-card img { border-radius: 3px; border: 1px solid var(--line); }
+.npc-name { font-family: KaiTi, serif; font-size: 18px; letter-spacing: 2px; }
+.npc-role { font-size: 12.5px; color: var(--ink-2); line-height: 1.8; margin-top: 2px; }
+
+/* ---------- 好友列表 ---------- */
+.friend-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px dashed var(--line-soft);
+}
+.friend-row:last-child { border-bottom: none; }
+.friend-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.friend-main b { font-family: KaiTi, serif; font-size: 16px; letter-spacing: 1px; }
+.friend-main .muted { font-size: 12px; }

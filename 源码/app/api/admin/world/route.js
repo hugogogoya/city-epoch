@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { readStore, writeStore } from "../../../../lib/store";
 import { ADMIN_COOKIE, isAdmin } from "../../../../lib/admin";
 import { DAYS_PER_YEAR, currentYear } from "../../../../lib/world";
+import { forceSettle } from "../../../../lib/season";
 
 export async function POST(req) {
   const jar = await cookies();
@@ -24,6 +25,9 @@ export async function POST(req) {
     store.world.daysPerYear = s;
   } else if (body.action === "season") {
     store.world.season = Math.max(1, Math.floor(Number(body.season) || 1));
+  } else if (body.action === "settle") {
+    const done = forceSettle(store);
+    if (!done) return Response.json({ error: "没有可结算的赛季" }, { status: 400 });
   } else if (body.action === "progress") {
     // 数值：直接设定全服世界进度 0–100（调试/推进剧情用）
     const v = Number(body.progress);

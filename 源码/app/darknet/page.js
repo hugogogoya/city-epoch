@@ -17,6 +17,8 @@ import {
 } from "../../lib/darknet";
 import QuestCard from "../../components/QuestCard";
 import WashButton from "../../components/WashButton";
+import BountyBoard from "../../components/BountyBoard";
+import { FACTIONS } from "../../lib/world";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +42,23 @@ export default async function DarknetPage() {
   const eff = effectiveAttrs(ch, user);
   const title = titleOf(stats.points);
   const ev = todayEvent();
+
+  // ---- 悬赏活人：谁可以被悬赏、谁的单挂着、谁手上有人 ----
+  const others = Object.values(store.users || {})
+    .filter((u) => u.character && u.phone !== phone)
+    .map((u) => ({
+      phone: u.phone,
+      name: u.character.name,
+      race: u.character.raceName,
+      city: FACTIONS.find((f) => f.id === u.character.faction)?.name || "未入阵营",
+      points: u.stats?.points || 0,
+    }));
+
+  const allBounties = store.bounties || [];
+  const openList = allBounties.filter(
+    (b) => b.status === "open" && b.targetPhone !== phone && b.byPhone !== phone,
+  );
+  const takenList = allBounties.filter((b) => b.status === "taken" && b.takerPhone === phone);
 
   return (
     <div className="darkwrap">
@@ -105,6 +124,22 @@ export default async function DarknetPage() {
                 endpoint="/api/darknet"
               />
             ))}
+          </div>
+
+          <div style={{ marginTop: 34 }}>
+            <div className="kicker">活人</div>
+            <h2 style={{ fontFamily: "KaiTi, serif", fontSize: 26, letterSpacing: 4, margin: "6px 0 6px", color: "#d9c39a" }}>
+              悬赏
+            </h2>
+            <p className="warn" style={{ marginTop: 0 }}>
+              这里挂的不是 NPC，是真人。成事之后，那个人就没了——他的钱、他的名字，都会换主人。
+            </p>
+            <BountyBoard
+              openList={openList}
+              takenList={takenList}
+              others={others}
+              gold={stats.gold}
+            />
           </div>
 
           <div className="warn" style={{ textAlign: "center", marginTop: 18 }}>

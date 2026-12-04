@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { readStore, getSessionPhone } from "../lib/store";
+import { readStore, writeStore, getSessionPhone } from "../lib/store";
+import { settleSeason } from "../lib/season";
+import { syncGuideMails } from "../lib/guide";
 import { buildBoards, rankOf } from "../lib/boards";
 import { COOKIE, ERA, currentYear, currentSeason, ageOf } from "../lib/world";
 import { worldEvent } from "../lib/data";
@@ -49,6 +51,12 @@ export default async function Home() {
   const jar = await cookies();
   const phone = getSessionPhone(jar.get(COOKIE)?.value);
   const store = readStore();
+
+  // 每次打开首页：检查赛季是否该结算、导师是否有新信
+  const settled = settleSeason(store);
+  const guided = phone ? syncGuideMails(store.users[phone], store) : false;
+  if (settled || guided) writeStore(store);
+
   const year = currentYear(store.world);
   const season = currentSeason(store.world);
   const progress = store.world.progress || 0;
