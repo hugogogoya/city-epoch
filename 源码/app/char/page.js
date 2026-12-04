@@ -14,7 +14,7 @@ import {
 import { refillAp, AP_PER_DAY } from "../../lib/quests";
 import FactionPicker from "../../components/FactionPicker";
 import { titleOf, nextTitle } from "../../lib/titles";
-import { SLOTS, ITEM_MAP, equippedOf } from "../../lib/items";
+import { SLOTS, ITEM_MAP, equippedOf, effectiveAttrs } from "../../lib/items";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +38,7 @@ export default async function CharPage() {
   const title = titleOf(stats.points); // 当前称号
   const next = nextTitle(stats.points); // 下一个称号（用来显示还差多少）
   const eq = equippedOf(user); // 当前装备
+  const eff = effectiveAttrs(ch, user); // 六维 + 装备加成（判定用的就是这一份）
 
   return (
     <>
@@ -213,23 +214,29 @@ export default async function CharPage() {
           <div className="card">
             <div className="board-title">
               <h3>六维</h3>
-              <span>建号时分配</span>
+              <span>含装备加成</span>
             </div>
             <div className="attr-list">
-              {ATTRS.map((k) => (
-                <div className="attr-row" key={k}>
-                  <span className="attr-name">{k}</span>
-                  <span className="attr-val" style={{ width: 40 }}>
-                    {ch.attrs[k] ?? 0}
-                  </span>
-                  <span className="attr-bar">
-                    <span
-                      className="attr-fill"
-                      style={{ width: `${((ch.attrs[k] ?? 0) / ATTR_MAX) * 100}%` }}
-                    />
-                  </span>
-                </div>
-              ))}
+              {ATTRS.map((k) => {
+                const base = ch.attrs?.[k] ?? 0; // 数值：建号时分配的原始值
+                const total = eff[k] ?? base; // 数值：加上装备之后的实际值
+                const plus = total - base; // 数值：装备带来的加成
+                return (
+                  <div className="attr-row" key={k}>
+                    <span className="attr-name">{k}</span>
+                    <span className="attr-val" style={{ width: 52 }}>
+                      {total}
+                      {plus > 0 && <em className="attr-plus">+{plus}</em>}
+                    </span>
+                    <span className="attr-bar">
+                      <span
+                        className="attr-fill"
+                        style={{ width: `${Math.min(100, (total / ATTR_MAX) * 100)}%` }}
+                      />
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>

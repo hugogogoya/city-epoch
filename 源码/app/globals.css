@@ -870,3 +870,13 @@ tr:last-child td { border-bottom: none; }
 .equip-slot { width: 42px; color: var(--gold); font-size: 12px; letter-spacing: 2px; }
 .equip-name { flex: 1; color: var(--ink); }
 .equip-bonus { color: var(--seal); font-size: 12.5px; letter-spacing: 1px; }
+
+/* 六维里"装备加成"的小标记 */
+.attr-plus {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--seal);
+  opacity: 0.85;
+  margin-left: 3px;
+  letter-spacing: 0;
+}
