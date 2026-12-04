@@ -7,6 +7,7 @@ import { ensureQuests, refillAp, apCost, AP_PER_DAY, TASK_REFRESH_HOURS } from "
 import QuestCard from "../../components/QuestCard";
 import { effectiveAttrs } from "../../lib/items";
 import { titleOf } from "../../lib/titles";
+import { todayEvent, stageOf } from "../../lib/worldState";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,9 @@ export default async function GuildPage() {
   const quests = ensureQuests(user);
   const title = titleOf(stats.points); // 当前称号（给成功率加成）
   const eff = effectiveAttrs(ch, user); // 六维 + 装备加成
+  const ev = todayEvent(); // 全服今天的随机事件
+  const progress = store.world.progress || 0; // 全服世界进度
+  const stage = stageOf(progress);
 
   // 按状态分成三组：进行中 / 可接 / 已完成
   const active = tasks.filter((t) => quests[t.id]?.status === "active");
@@ -72,6 +76,25 @@ export default async function GuildPage() {
         </div>
       </section>
 
+      {/* ---------- 今日事件（全服同一条） ---------- */}
+      <section className="section" style={{ marginTop: 14 }}>
+        <div className="card event-card">
+          <div className="event-tag">今日 · {ev.title}</div>
+          <div className="event-desc">{ev.desc}</div>
+          <div className="event-effect">
+            对「{ev.target === "全部" ? "所有任务" : ev.target + "任务"}」的成功率{" "}
+            <b>
+              {ev.chance > 0
+                ? `+${Math.round(ev.chance * 100)}%`
+                : `${Math.round(ev.chance * 100)}%`}
+            </b>
+            <span className="muted">
+              　·　世界进度 {Math.round(progress)}%（{stage.name}）
+            </span>
+          </div>
+        </div>
+      </section>
+
       {age < ADULT_AGE ? (
         /* ---------- 未成年：工会不接 ---------- */
         <section className="section">
@@ -103,7 +126,7 @@ export default async function GuildPage() {
               </div>
               <div className="card">
                 {active.map((t) => (
-                  <QuestCard key={t.id} task={t} status="active" cost={apCost(t)} attrs={eff} bonus={title.bonus} points={stats.points} />
+                  <QuestCard key={t.id} task={t} status="active" cost={apCost(t)} attrs={eff} titleBonus={title.bonus} event={ev} points={stats.points} progress={progress} />
                 ))}
               </div>
             </section>
@@ -120,7 +143,7 @@ export default async function GuildPage() {
                   本期已经没有可接的活了。
                 </p>
               ) : (
-                open.map((t) => <QuestCard key={t.id} task={t} status="open" cost={apCost(t)} attrs={eff} bonus={title.bonus} points={stats.points} />)
+                open.map((t) => <QuestCard key={t.id} task={t} status="open" cost={apCost(t)} attrs={eff} titleBonus={title.bonus} event={ev} points={stats.points} progress={progress} />)
               )}
             </div>
           </section>
@@ -133,7 +156,7 @@ export default async function GuildPage() {
               </div>
               <div className="card">
                 {done.map((t) => (
-                  <QuestCard key={t.id} task={t} status="done" cost={apCost(t)} attrs={eff} bonus={title.bonus} points={stats.points} />
+                  <QuestCard key={t.id} task={t} status="done" cost={apCost(t)} attrs={eff} titleBonus={title.bonus} event={ev} points={stats.points} progress={progress} />
                 ))}
               </div>
             </section>

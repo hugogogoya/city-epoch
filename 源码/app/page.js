@@ -4,6 +4,7 @@ import { readStore, getSessionPhone } from "../lib/store";
 import { buildBoards, rankOf } from "../lib/boards";
 import { COOKIE, ERA, currentYear, currentSeason, ageOf } from "../lib/world";
 import { worldEvent, cities } from "../lib/data";
+import { stageOf, nextStageOf, todayEvent } from "../lib/worldState";
 
 export const dynamic = "force-dynamic"; // 每次打开都重新算榜单，不用缓存
 
@@ -51,6 +52,10 @@ export default async function Home() {
   const store = readStore();
   const year = currentYear(store.world);
   const season = currentSeason(store.world); // 数值：现在是第几赛季
+  const progress = store.world.progress || 0; // 数值：全服世界进度 0–100
+  const stage = stageOf(progress); // 当前阶段
+  const nextStage = nextStageOf(progress); // 下一个阶段
+  const ev = todayEvent(); // 今日事件
 
   const boards = buildBoards(store);
   const myPoints = rankOf(boards.points, phone);
@@ -74,6 +79,35 @@ export default async function Home() {
         <p className="lead">{worldEvent.lead}</p>
         <p className="ask">{worldEvent.ask}</p>
         <div className="rule">悬赏　·　暗网　·　红名</div>
+      </section>
+
+      {/* ---------- 世界的进展（全服共享） ---------- */}
+      <section className="section" style={{ marginTop: 26 }}>
+        <div className="card">
+          <div className="board-title">
+            <h3>世界的进展</h3>
+            <span>
+              {Math.round(progress)}% · {stage.name}
+            </span>
+          </div>
+
+          <div className="world-track">
+            <div className="world-fill" style={{ width: `${Math.min(100, progress)}%` }} />
+          </div>
+
+          <p className="world-text">{stage.text}</p>
+
+          <p className="muted" style={{ margin: "8px 0 0", fontSize: 12.5 }}>
+            {nextStage
+              ? `再有 ${Math.ceil(nextStage.at - progress)} 点，会进入「${nextStage.name}」`
+              : "这一期已经走到头了"}
+            　·　完成「世界任务」可以推进它，所有人都算数。
+          </p>
+
+          <p className="muted" style={{ margin: "6px 0 0", fontSize: 12.5 }}>
+            今日之事：<b style={{ color: "var(--seal)" }}>{ev.title}</b> —— {ev.desc}
+          </p>
+        </div>
       </section>
 
       {/* ---------- 我的战绩 ---------- */}

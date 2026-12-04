@@ -5,6 +5,7 @@ import { tasks } from "../../../lib/data";
 import { ensureQuests, refillAp, apCost, rollTask } from "../../../lib/quests";
 import { effectiveAttrs } from "../../../lib/items";
 import { titleOf } from "../../../lib/titles";
+import { todayEvent, eventBonus, PROGRESS_MAX, PROGRESS_DIVISOR } from "../../../lib/worldState";
 
 export async function POST(req) {
   const jar = await cookies();
@@ -39,6 +40,12 @@ export async function POST(req) {
         { status: 403 },
       );
     }
+    if (task.unlockAt && (store.world.progress || 0) < task.unlockAt) {
+      return Response.json(
+        { error: `世界还没走到这一步（需要世界进度 ${task.unlockAt}）` },
+        { status: 403 },
+      );
+    }
     if (stats.ap < cost) {
       return Response.json({ error: `行动点不够，需要 ${cost} 点` }, { status: 400 });
     }
@@ -47,13 +54,23 @@ export async function POST(req) {
   } else if (action === "deliver") {
     if (current !== "active") return Response.json({ error: "没有接这一单" }, { status: 400 });
 
-    // 交付时按"六维 + 装备"判定成败，并加上称号加成
-    const roll = rollTask(effectiveAttrs(ch, user), task, titleOf(stats.points).bonus);
+    // 交付时按"六维 + 装备"判定成败，并加上称号加成与今日事件修正
+    const ev = todayEvent();
+    const bonus = titleOf(stats.points).bonus + eventBonus(ev, task);
+    const roll = rollTask(effectiveAttrs(ch, user), task, bonus);
 
     if (roll.success) {
       quests[task.id] = { status: "done", doneAt: Date.now() };
       stats.gold += task.reward;
       stats.points += task.points;
+
+      // 世界任务成功 → 推进全服世界进度
+      if (task.kind === "世界") {
+        store.world.progress = Math.min(
+          PROGRESS_MAX,
+          (store.world.progress || 0) + task.points / PROGRESS_DIVISOR,
+        );
+      }
     } else {
       // 失败：这一单作废，回到"可接"，行动点不退
       delete quests[task.id];

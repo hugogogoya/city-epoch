@@ -3,25 +3,43 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { successChance, checkValue } from "../lib/quests";
+import { eventBonus } from "../lib/worldState";
 
 // 任务卡：显示难度、消耗、奖励、判定属性与成功率，并提供三个按钮
-export default function QuestCard({ task, status, cost, attrs, bonus = 0, points = 0 }) {
+export default function QuestCard({
+  task,
+  status,
+  cost,
+  attrs,
+  titleBonus = 0, // 数值：称号加成
+  event = null, // 今日事件（可能为 null）
+  points = 0, // 数值：玩家的任务点
+  progress = 0, // 数值：全服世界进度
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [result, setResult] = useState(null); // 交付后的判定结果
 
-  const need = task.minPoints || 0; // 数值：这个任务要求多少任务点
-  const locked = points < need;
+  const needPoints = task.minPoints || 0; // 数值：任务点门槛
+  const needProgress = task.unlockAt || 0; // 数值：世界进度门槛
+  const lockedByPoints = points < needPoints;
+  const lockedByWorld = progress < needProgress;
+  const locked = lockedByPoints || lockedByWorld;
 
-  // 数值：按"六维 + 装备"算出的成功率，再加称号加成
-  const chance = Math.round(successChance(attrs, task, bonus) * 100);
+  const evBonus = eventBonus(event, task); // 数值：今日事件带来的加减
+  const chance = Math.round(successChance(attrs, task, titleBonus + evBonus) * 100);
   const value = checkValue(attrs, task.check).toFixed(1);
 
   // 文案：把权重翻成"工艺 3 · 意志 2"这种可读的样子
   const checkText = Object.entries(task.check || {})
     .map(([k, w]) => `${k} ${w}`)
     .join(" · ");
+
+  // 文案：成功率里都含了哪些加成
+  const bonusParts = [];
+  if (titleBonus) bonusParts.push(`称号 +${Math.round(titleBonus * 100)}%`);
+  if (evBonus) bonusParts.push(`事件 ${evBonus > 0 ? "+" : ""}${Math.round(evBonus * 100)}%`);
 
   async function act(action) {
     setBusy(true);
@@ -48,7 +66,10 @@ export default function QuestCard({ task, status, cost, attrs, bonus = 0, points
       <div>
         <h4>
           {task.title}
-          {need > 0 && <span className="task-gate">高阶 · 需 {need} 任务点</span>}
+          {needPoints > 0 && <span className="task-gate">高阶 · 需 {needPoints} 任务点</span>}
+          {needProgress > 0 && (
+            <span className="task-gate">世界进度 {needProgress}</span>
+          )}
         </h4>
         <div className="meta">
           <span className="tag">{task.kind}任务</span>
@@ -64,7 +85,9 @@ export default function QuestCard({ task, status, cost, attrs, bonus = 0, points
         <div className="check-line">
           判定 {checkText} · 你的检定值 <b>{value}</b> · 成功率{" "}
           <b style={{ color: chance >= 70 ? "var(--seal)" : "inherit" }}>{chance}%</b>
-          {bonus > 0 && <span className="muted">（含称号 +{Math.round(bonus * 100)}%）</span>}
+          {bonusParts.length > 0 && (
+            <span className="muted">（含 {bonusParts.join(" · ")}）</span>
+          )}
         </div>
 
         {msg && <div className="form-err" style={{ marginTop: 8 }}>{msg}</div>}
@@ -72,7 +95,9 @@ export default function QuestCard({ task, status, cost, attrs, bonus = 0, points
         {result && (
           <div className={result.success ? "roll-ok" : "roll-fail"}>
             {result.success
-              ? `成了。检定 ${result.value.toFixed(1)} 对门槛 ${result.need}。`
+              ? `成了。检定 ${result.value.toFixed(1)} 对门槛 ${result.need}。${
+                  task.kind === "世界" ? " 世界往前挪了一点。" : ""
+                }`
               : `没成。检定 ${result.value.toFixed(1)} 没够门槛 ${result.need}，这单退回工会了。`}
           </div>
         )}
@@ -97,7 +122,11 @@ export default function QuestCard({ task, status, cost, attrs, bonus = 0, points
         ) : status === "done" ? (
           <div className="left">已完成</div>
         ) : locked ? (
-          <div className="left">还差 {need - points} 点</div>
+          <div className="left">
+            {lockedByWorld
+              ? `世界进度还差 ${Math.ceil(needProgress - progress)}`
+              : `还差 ${needPoints - points} 点`}
+          </div>
         ) : (
           <>
             <div className="quest-actions">
