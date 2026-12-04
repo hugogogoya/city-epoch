@@ -4,11 +4,11 @@ import { COOKIE, currentYear } from "../../../lib/world";
 
 export async function GET() {
   const jar = await cookies();
-  const phone = getSessionPhone(jar.get(COOKIE)?.value);
+  await pullStore(); const phone = getSessionPhone(jar.get(COOKIE)?.value);
 
   if (!phone) return Response.json({ user: null });
 
-  await pullStore(); const store = readStore();
+  const store = readStore();
   const user = store.users[phone];
 
   return Response.json({

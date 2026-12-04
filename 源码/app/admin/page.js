@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const jar = await cookies();
-  const phone = getSessionPhone(jar.get(COOKIE)?.value);
+  await pullStore(); const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) redirect("/login");
 
   // 还没过口令 -> 显示口令页
@@ -18,7 +18,7 @@ export default async function AdminPage() {
     return <AdminLogin />;
   }
 
-  await pullStore(); const store = readStore();
+  const store = readStore();
   const year = currentYear(store.world);
 
   const world = {

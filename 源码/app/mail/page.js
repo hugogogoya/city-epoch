@@ -18,10 +18,10 @@ function ago(at) {
 
 export default async function MailPage() {
   const jar = await cookies();
-  const phone = getSessionPhone(jar.get(COOKIE)?.value);
+  await pullStore(); const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) redirect("/login");
 
-  await pullStore(); const store = readStore();
+  const store = readStore();
   const user = store.users[phone];
   if (!user?.character) redirect("/create");
 

@@ -13,12 +13,12 @@ export const metadata = {
 export default async function RootLayout({ children }) {
   // 顶栏要显示未读信数，所以这里先读一眼当前玩家
   const jar = await cookies();
-  const phone = getSessionPhone(jar.get(COOKIE)?.value);
+  await pullStore(); const phone = getSessionPhone(jar.get(COOKIE)?.value);
 
   let unread = 0;
   let name = "";
   if (phone) {
-    await pullStore(); const store = readStore();
+    const store = readStore();
     const user = store.users[phone];
     unread = unreadCount(user || {});
     name = user?.character?.name || "";

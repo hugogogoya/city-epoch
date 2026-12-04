@@ -1,4 +1,4 @@
-import fs from "fs";
+﻿import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { cookies } from "next/headers";
@@ -9,7 +9,7 @@ const OK_EXT = ["png", "jpg", "jpeg", "webp", "gif"];
 
 export async function POST(req) {
   const jar = await cookies();
-  const phone = getSessionPhone(jar.get(COOKIE)?.value);
+  await pullStore(); const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) return Response.json({ error: "没有登录" }, { status: 401 });
 
   const form = await req.formData();

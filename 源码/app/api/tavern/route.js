@@ -9,7 +9,7 @@ const KEEP = 200; // 数值：最多保留多少条留言
 
 export async function POST(req) {
   const jar = await cookies();
-  const phone = getSessionPhone(jar.get(COOKIE)?.value);
+  await pullStore(); const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) return Response.json({ error: "没有登录" }, { status: 401 });
 
   const { text } = await req.json();
@@ -20,7 +20,7 @@ export async function POST(req) {
     return Response.json({ error: `最多 ${MAX_LEN} 个字` }, { status: 400 });
   }
 
-  await pullStore(); const store = readStore();
+  const store = readStore();
   const user = store.users[phone];
   if (!user?.character) return Response.json({ error: "还没有角色" }, { status: 404 });
 

@@ -18,7 +18,7 @@ import { npcForRace } from "../../../lib/npcs";
 
 export async function POST(req) {
   const jar = await cookies();
-  const phone = getSessionPhone(jar.get(COOKIE)?.value);
+  await pullStore(); const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) return Response.json({ error: "没有登录" }, { status: 401 });
 
   const body = await req.json();
@@ -68,7 +68,7 @@ export async function POST(req) {
     return Response.json({ error: `属性点要刚好分完：需要 ${need} 点，你分了 ${sum} 点` }, { status: 400 });
   }
 
-  await pullStore(); const store = readStore();
+  const store = readStore();
   const year = currentYear(store.world);
 
   const character = {
@@ -109,11 +109,11 @@ export async function POST(req) {
 
 export async function PATCH(req) {
   const jar = await cookies();
-  const phone = getSessionPhone(jar.get(COOKIE)?.value);
+  await pullStore(); const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) return Response.json({ error: "没有登录" }, { status: 401 });
 
   const body = await req.json();
-  await pullStore(); const store = readStore();
+  const store = readStore();
   const ch = store.users[phone]?.character;
   if (!ch) return Response.json({ error: "还没有角色" }, { status: 404 });
 

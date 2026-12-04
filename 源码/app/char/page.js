@@ -22,10 +22,10 @@ export const dynamic = "force-dynamic";
 
 export default async function CharPage() {
   const jar = await cookies();
-  const phone = getSessionPhone(jar.get(COOKIE)?.value);
+  await pullStore(); const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) redirect("/login");
 
-  await pullStore(); const store = readStore();
+  const store = readStore();
   const user = store.users[phone];
   const ch = user?.character;
   if (!ch) redirect("/create");

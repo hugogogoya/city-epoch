@@ -6,7 +6,7 @@ import { pushMail } from "../../../lib/mail";
 // 给另一个玩家写私信
 export async function POST(req) {
   const jar = await cookies();
-  const phone = getSessionPhone(jar.get(COOKIE)?.value);
+  await pullStore(); const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) return Response.json({ error: "没有登录" }, { status: 401 });
 
   const { to, text } = await req.json();
@@ -15,7 +15,7 @@ export async function POST(req) {
   if (body.length > 300) return Response.json({ error: "最多 300 字" }, { status: 400 });
   if (to === phone) return Response.json({ error: "别给自己写信" }, { status: 400 });
 
-  await pullStore(); const store = readStore();
+  const store = readStore();
   const me = store.users[phone];
   const target = store.users[to];
   if (!me?.character) return Response.json({ error: "你还没有角色" }, { status: 404 });

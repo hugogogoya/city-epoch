@@ -18,11 +18,11 @@ function chanceOf(atk, def) {
 
 export async function POST(req) {
   const jar = await cookies();
-  const phone = getSessionPhone(jar.get(COOKIE)?.value);
+  await pullStore(); const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) return Response.json({ error: "没有登录" }, { status: 401 });
 
   const { action, targetPhone, bountyId } = await req.json();
-  await pullStore(); const store = readStore();
+  const store = readStore();
   const me = store.users[phone];
   const ch = me?.character;
   if (!ch) return Response.json({ error: "还没有角色" }, { status: 404 });
