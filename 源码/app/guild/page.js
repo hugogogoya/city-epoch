@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { readStore, getSessionPhone } from "../../lib/store";
 import { COOKIE, currentYear, ADULT_AGE } from "../../lib/world";
 import { tasks } from "../../lib/data";
-import { ensureQuests, refillAp, apCost, AP_PER_DAY } from "../../lib/quests";
+import { ensureQuests, refillAp, apCost, AP_PER_DAY, TASK_REFRESH_HOURS } from "../../lib/quests";
 import QuestCard from "../../components/QuestCard";
 
 export const dynamic = "force-dynamic";
@@ -33,8 +33,8 @@ export default async function GuildPage() {
         <div className="kicker">冒险家工会</div>
         <h1 style={{ fontSize: 38 }}>本期委托</h1>
         <p className="lead">
-          世界任务由城中议会在每周一贴出，阵营任务由各城邦的协会发布，私人委托谁都可以挂。
-          接了活就要做完——工会有记性。
+          {TASK_REFRESH_HOURS} 小时换一批。世界任务由城中议会贴出，阵营任务由各城邦的协会发布，
+          私人委托谁都可以挂。接了活就要做完——工会有记性，但工会也会忘事。
         </p>
       </section>
 

@@ -8,6 +8,16 @@ import { ATTR_MIN } from "./world";
 export const AP_PER_DAY = 20; // 数值：每天恢复多少行动点
 export const AP_CAP = 60; // 数值：行动点最多能攒到多少（攒满就停止恢复）
 
+// 数值：任务多少小时刷新一次（已完成的任务会重新变成"可接"）
+// 24 = 每天刷新。想改成每周，写 168。
+export const TASK_REFRESH_HOURS = 24;
+
+// 数值：算出"现在是第几期任务"。同一个数字 = 同一期，期间任务状态保留
+export function taskPeriod() {
+  const msPerPeriod = TASK_REFRESH_HOURS * 3600 * 1000;
+  return Math.floor(Date.now() / msPerPeriod);
+}
+
 // 确保玩家数据里有 stats 字段；没有就补一个初始值
 export function ensureStats(user) {
   if (!user.stats) {
@@ -24,10 +34,15 @@ export function ensureStats(user) {
   return user.stats;
 }
 
-// 确保玩家数据里有 quests 字段：记录"哪个任务接到了什么状态"
+// 确保玩家数据里有 quests 字段：记录"本期每个任务做到了哪一步"
+// 结构：user.quests = { period: 期号, items: { 任务id: { status } } }
+// 期号变了（跨天）→ 整期清空，任务重新可接
 export function ensureQuests(user) {
-  if (!user.quests) user.quests = {};
-  return user.quests;
+  const period = taskPeriod();
+  if (!user.quests || typeof user.quests !== "object" || !user.quests.items || user.quests.period !== period) {
+    user.quests = { period, items: {} };
+  }
+  return user.quests.items;
 }
 
 // 每日恢复：每过满一个现实日，加 AP_PER_DAY，总数不超过 AP_CAP
