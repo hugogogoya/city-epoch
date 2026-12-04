@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // 存储入口（v2）
 // 有云：pullStore() 从 8 张表拼出一份存档放进内存；
 //        writeStore() 只把"变了的行"写回去（见 lib/db.js）
@@ -49,7 +49,11 @@ function normalize(s) {
   };
 }
 
+// Vercel 上文件系统是只读的（除了 /tmp），所以那里只走内存 + 云端，不碰磁盘
+const NO_FS = Boolean(process.env.VERCEL);
+
 function localRead() {
+  if (NO_FS) return empty();
   try {
     return normalize(JSON.parse(fs.readFileSync(FILE, "utf8")));
   } catch {
@@ -60,6 +64,7 @@ function localRead() {
 }
 
 function localSave(s) {
+  if (NO_FS) return; // 云端部署时不写本地文件
   try {
     fs.mkdirSync(DIR, { recursive: true });
     fs.writeFileSync(FILE, JSON.stringify(s, null, 2), "utf8");

@@ -8,24 +8,28 @@ export async function POST(req) {
   await pullStore(); const store = readStore();
   const rec = store.codes[phone];
 
-  if (!rec) {
+  // 口令模式：部署到公网后没有真短信，用一个统一口令代替验证码
+  const beta = process.env.BETA_PASSWORD || "";
+  const byBeta = beta && String(code || "").trim() === beta;
+
+  if (!byBeta && !rec) {
     return Response.json({ error: "先获取验证码" }, { status: 400 });
   }
-  if (Date.now() > rec.exp) {
+  if (!byBeta && Date.now() > rec.exp) {
     delete store.codes[phone];
     await writeStore(store);
     return Response.json({ error: "验证码过期了，重新发一次" }, { status: 400 });
   }
-  if (rec.tries >= 5) {
+  if (!byBeta && rec.tries >= 5) {
     return Response.json({ error: "试错太多次，重新获取" }, { status: 429 });
   }
-  if (String(code || "").trim() !== rec.code) {
+  if (!byBeta && String(code || "").trim() !== rec.code) {
     rec.tries += 1;
     await writeStore(store);
     return Response.json({ error: "验证码不对" }, { status: 400 });
   }
 
-  delete store.codes[phone];
+  if (rec) delete store.codes[phone];
 
   const sid = crypto.randomBytes(24).toString("hex");
   store.sessions[sid] = { phone, exp: Date.now() + 30 * 86400000 };

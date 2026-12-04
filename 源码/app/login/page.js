@@ -8,6 +8,7 @@ export default function LoginPage() {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [demo, setDemo] = useState("");
+  const [beta, setBeta] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -25,6 +26,7 @@ export default function LoginPage() {
         setMsg(d.error || "发送失败");
       } else {
         setDemo(d.demoCode || "");
+        setBeta(Boolean(d.beta));
         setMsg("");
       }
     } catch (e) {
@@ -102,6 +104,13 @@ export default function LoginPage() {
           <div className="demo-code">
             演示模式 · 短信服务未接入，验证码是
             <strong>{demo}</strong>
+          </div>
+        )}
+
+        {beta && (
+          <div className="demo-code">
+            内测模式 · 短信服务未接入，请输入房主给你的
+            <strong>邀请口令</strong>
           </div>
         )}
 

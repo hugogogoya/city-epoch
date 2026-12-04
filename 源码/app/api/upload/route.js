@@ -1,4 +1,4 @@
-﻿import fs from "fs";
+import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { cookies } from "next/headers";
@@ -8,6 +8,14 @@ import { COOKIE } from "../../../lib/world";
 const OK_EXT = ["png", "jpg", "jpeg", "webp", "gif"];
 
 export async function POST(req) {
+  // Vercel 上文件系统只读，上传会失败 —— 先明确告诉玩家用种族印记
+  if (process.env.VERCEL) {
+    return Response.json(
+      { error: "线上版暂不支持上传头像，先用种族印记吧" },
+      { status: 400 },
+    );
+  }
+
   const jar = await cookies();
   await pullStore(); const phone = getSessionPhone(jar.get(COOKIE)?.value);
   if (!phone) return Response.json({ error: "没有登录" }, { status: 401 });
