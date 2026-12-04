@@ -13,3 +13,7 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 密钥：只在本地存在，绝不提交
+源码/.env.local
+源码/.env*.local
