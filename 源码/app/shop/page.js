@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { readStore, getSessionPhone } from "../../lib/store";
-import { COOKIE } from "../../lib/world";
+import { COOKIE, ATTRS } from "../../lib/world";
 import { ensureStats } from "../../lib/quests";
 import { ITEMS, SLOTS, ownedOf, equippedOf } from "../../lib/items";
 import ShopList from "../../components/ShopList";
@@ -33,6 +33,8 @@ export default async function ShopPage() {
       <ShopList
         items={ITEMS}
         slots={SLOTS}
+        attrs={user.character.attrs || {}} // 数值：建号时分配的六维（对比用）
+        attrNames={ATTRS}
         owned={ownedOf(user)}
         equipped={equippedOf(user)}
         gold={stats.gold}

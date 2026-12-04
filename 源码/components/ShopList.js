@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-// 商店：按槽位分组，每件装备可以买 / 装 / 已装备
-export default function ShopList({ items, slots, owned, equipped, gold }) {
+// 商店：按槽位分组；鼠标悬停在卡片上会显示"换上去之后六维会怎么变"
+export default function ShopList({ items, slots, attrs, attrNames, owned, equipped, gold }) {
   const router = useRouter();
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState("");
+
+  const byId = Object.fromEntries(items.map((i) => [i.id, i]));
 
   async function act(action, itemId) {
     setBusy(itemId || action);
@@ -24,6 +26,13 @@ export default function ShopList({ items, slots, owned, equipped, gold }) {
       return;
     }
     router.refresh();
+  }
+
+  // 数值：某件装备穿在身上时，某条属性的最终值
+  function totalWith(item, key) {
+    const base = Number(attrs?.[key] ?? 0);
+    const bonus = item ? Number(item.bonus?.[key] ?? 0) : 0;
+    return base + bonus;
   }
 
   return (
@@ -47,7 +56,7 @@ export default function ShopList({ items, slots, owned, equipped, gold }) {
         <section className="section" key={slot}>
           <div className="section-title">
             <h2>{slot}</h2>
-            <span className="note">同一个槽位只能装一件</span>
+            <span className="note">同一个槽位只能装一件 · 悬停看对比</span>
           </div>
 
           <div className="grid-3">
@@ -57,6 +66,7 @@ export default function ShopList({ items, slots, owned, equipped, gold }) {
                 const has = owned.includes(item.id);
                 const on = equipped[slot] === item.id;
                 const poor = gold < item.price;
+                const current = byId[equipped[slot]] || null; // 这个槽位现在装着什么
 
                 return (
                   <div className={on ? "card item-card on" : "card item-card"} key={item.id}>
@@ -100,6 +110,33 @@ export default function ShopList({ items, slots, owned, equipped, gold }) {
                         </button>
                       )}
                     </div>
+
+                    {/* 悬停时出现的属性对比 */}
+                    <div className="compare">
+                      <div className="compare-head">
+                        现在：{current ? `${current.name}（${bonusText(current)}）` : "无装备（加成 +0）"}
+                      </div>
+
+                      <table className="compare-table">
+                        <tbody>
+                          {attrNames.map((k) => {
+                            const now = totalWith(current, k); // 数值：现在的最终值
+                            const next = totalWith(item, k); // 数值：换上之后的最终值
+                            const d = next - now; // 数值：差值
+                            return (
+                              <tr key={k} className={d === 0 ? "" : "diff-row"}>
+                                <td>{k}</td>
+                                <td className="num">{now}</td>
+                                <td className="num">→ {next}</td>
+                                <td className={d > 0 ? "up" : d < 0 ? "down" : "flat"}>
+                                  {d > 0 ? `+${d}` : d < 0 ? `${d}` : "—"}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 );
               })}
@@ -116,4 +153,11 @@ export default function ShopList({ items, slots, owned, equipped, gold }) {
       </section>
     </>
   );
+}
+
+// 文案：把加成翻成"力量+2 意志+1"
+function bonusText(item) {
+  return Object.entries(item.bonus || {})
+    .map(([k, v]) => `${k}+${v}`)
+    .join(" ");
 }
