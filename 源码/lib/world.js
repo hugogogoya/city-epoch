@@ -8,16 +8,23 @@ export const COOKIE = "ce_sid"; // 登录凭证的 cookie 名，别改，改了�
 export const ERA = "德里纪元"; // 文案：纪元的叫法，显示在角色生日上
 
 // 数值：多少个现实日 = 1 个世界年（默认值；管理员后台可以临时覆盖）
-// 1    = 每天长一岁
-// 7    = 每周长一岁
-// 0.04 = 每小时长一岁（只适合开发调试，正式上线别用）
-export const DAYS_PER_YEAR = 1;
+// 现在定的是 30：一年 = 一个月，三年一个赛季（90 天）
+// 1    = 每天长一岁（太快）
+// 30   = 一个月长一岁（当前设定）
+export const DAYS_PER_YEAR = 30;
+
+// 数值：一个赛季 = 几个世界年
+export const YEARS_PER_SEASON = 3;
+
+// 数值：一个赛季 = 多少个现实日（= 30 × 3 = 90 天）
+export const DAYS_PER_SEASON = DAYS_PER_YEAR * YEARS_PER_SEASON;
 
 export const MONTHS_PER_YEAR = 12; // 数值：一年几个月（目前只用于显示与校验）
 export const DAYS_PER_MONTH = 30; // 数值：一个月几天（生日选择的范围就是 1–30）
 
 export const ADULT_AGE = 16; // 数值：成年年龄。到这个岁数才能入阵营、接悬赏
-export const MAX_START_AGE = 40; // 数值：建号时最多能选多大（0–40 岁）
+export const MIN_START_AGE = 16; // 数值：建号时最小年龄（不再有未成年开局）
+export const MAX_START_AGE = 80; // 数值：建号时最大年龄
 
 // ------------------------------------------------------------
 // 六维属性
@@ -30,19 +37,26 @@ export const ATTR_MAX = 10; // 每一项最多几点
 // 文案：六维的名字，顺序就是角色页显示的顺序
 export const ATTRS = ["力量", "敏捷", "感知", "交涉", "工艺", "意志"];
 
-// 数值：从几岁开始玩，就多给几点属性
-// 越早开始、越难熬（要等很多年才能成年），所以补偿越多
+// 数值：年龄补偿。现在建号只能在 16–80 岁之间，人人都是成年人，
+// 所以补偿固定为 0。以后如果想按年龄给点数，改这个函数就行。
 export function startBonus(age) {
-  if (age <= 2) return 10;
-  if (age <= 5) return 7;
-  if (age <= 10) return 4;
-  if (age <= 15) return 2;
   return 0;
 }
 
 // 数值：可分配的总点数 = 基础 30 + 年龄补偿
 export function totalAttrPoints(age) {
   return ATTR_BASE + startBonus(age);
+}
+
+// 数值：现在是第几赛季（从 1 开始）。每过 90 个现实日就是一个新赛季。
+export function currentSeason(world) {
+  const msPerDay = 86400000;
+  const speed = world.daysPerYear || DAYS_PER_YEAR; // 管理员改过流速的话，赛季长度跟着变
+  const daysPerSeason = speed * YEARS_PER_SEASON;
+  const days = Math.floor((Date.now() - world.launchAt) / msPerDay);
+  const extraYears = world.offset || 0;
+  const extraDays = extraYears * speed; // 管理员推进的年份折算成天数
+  return 1 + Math.floor((days + extraDays) / daysPerSeason);
 }
 
 // ------------------------------------------------------------

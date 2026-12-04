@@ -9,6 +9,7 @@ import {
   ATTR_MIN,
   ATTR_MAX,
   MAX_START_AGE,
+  MIN_START_AGE,
   currentYear,
   totalAttrPoints,
 } from "../../../lib/world";
@@ -39,8 +40,11 @@ export async function POST(req) {
   if (!(birthDay >= 1 && birthDay <= 30)) {
     return Response.json({ error: "日子不对（每月 30 天）" }, { status: 400 });
   }
-  if (!Number.isInteger(startAge) || startAge < 0 || startAge > MAX_START_AGE) {
-    return Response.json({ error: `起始年龄要在 0–${MAX_START_AGE} 之间` }, { status: 400 });
+  if (!Number.isInteger(startAge) || startAge < MIN_START_AGE || startAge > MAX_START_AGE) {
+    return Response.json(
+      { error: `起始年龄要在 ${MIN_START_AGE}–${MAX_START_AGE} 岁之间` },
+      { status: 400 },
+    );
   }
   if (!avatar.startsWith("/")) {
     return Response.json({ error: "头像不对" }, { status: 400 });

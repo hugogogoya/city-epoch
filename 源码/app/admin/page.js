@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { readStore, getSessionPhone } from "../../lib/store";
-import { COOKIE, currentYear, FACTIONS, DAYS_PER_YEAR } from "../../lib/world";
+import { COOKIE, currentYear, currentSeason, FACTIONS, DAYS_PER_YEAR } from "../../lib/world";
 import { ADMIN_COOKIE, isAdmin } from "../../lib/admin";
 import AdminLogin from "../../components/AdminLogin";
 import AdminPanel from "../../components/AdminPanel";
@@ -23,7 +23,7 @@ export default async function AdminPage() {
 
   const world = {
     year,
-    season: store.world.season || 1,
+    season: currentSeason(store.world),
     daysPerYear: store.world.daysPerYear || DAYS_PER_YEAR,
   };
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { readStore, getSessionPhone } from "../lib/store";
 import { buildBoards, rankOf } from "../lib/boards";
-import { COOKIE, ERA, currentYear, ageOf } from "../lib/world";
+import { COOKIE, ERA, currentYear, currentSeason, ageOf } from "../lib/world";
 import { worldEvent, cities } from "../lib/data";
 
 export const dynamic = "force-dynamic"; // 每次打开都重新算榜单，不用缓存
@@ -50,6 +50,7 @@ export default async function Home() {
   const phone = getSessionPhone(jar.get(COOKIE)?.value);
   const store = readStore();
   const year = currentYear(store.world);
+  const season = currentSeason(store.world); // 数值：现在是第几赛季
 
   const boards = buildBoards(store);
   const myPoints = rankOf(boards.points, phone);
@@ -127,7 +128,7 @@ export default async function Home() {
         <div className="section-title">
           <h2>四座城邦</h2>
           <span className="note">
-            {ERA} {year} 年
+            第 {season} 赛季 · {ERA} {year} 年
           </span>
         </div>
         <div className="grid-4">

@@ -10,14 +10,13 @@ import {
   ATTR_MIN,
   ATTR_MAX,
   MAX_START_AGE,
-  ADULT_AGE,
-  startBonus,
+  MIN_START_AGE,
   totalAttrPoints,
 } from "../../lib/world";
 
 const months = Array.from({ length: 12 }, (_, i) => i + 1); // 数值：12 个月
 const days = Array.from({ length: 30 }, (_, i) => i + 1); // 数值：每月 30 天
-const ages = Array.from({ length: MAX_START_AGE + 1 }, (_, i) => i); // 数值：0–40 岁
+const ages = Array.from({ length: MAX_START_AGE - MIN_START_AGE + 1 }, (_, i) => MIN_START_AGE + i); // 数值：16–80 岁
 
 // 六维的初始值：每项都是最少值，剩下的点让玩家自己分
 function initAttrs() {
@@ -35,7 +34,7 @@ export default function CreatePage() {
   const [gender, setGender] = useState("");
   const [month, setMonth] = useState(3); // 数值：默认 3 月
   const [day, setDay] = useState(12); // 数值：默认 12 日
-  const [startAge, setStartAge] = useState(0); // 数值：默认从 0 岁开始
+  const [startAge, setStartAge] = useState(20); // 数值：默认 20 岁
   const [attrs, setAttrs] = useState(initAttrs());
   const [avatar, setAvatar] = useState("");
   const [name, setName] = useState("");
@@ -52,8 +51,7 @@ export default function CreatePage() {
       .catch(() => {});
   }, []);
 
-  const bonus = startBonus(startAge); // 数值：年龄补偿点
-  const total = totalAttrPoints(startAge); // 数值：可分配总点数
+  const total = totalAttrPoints(startAge); // 数值：可分配总点数（现在固定 30）
   const used = useMemo(() => ATTRS.reduce((s, k) => s + attrs[k], 0), [attrs]);
   const left = total - used; // 数值：还剩多少点没分
 
@@ -201,34 +199,21 @@ export default function CreatePage() {
           </div>
 
           <div className="field">
-            <label>从几岁开始</label>
-            <div className="age-buttons">
+            <label>从几岁开始（{MIN_START_AGE}–{MAX_START_AGE} 岁）</label>
+            <select className="input" value={startAge} onChange={(e) => changeAge(Number(e.target.value))}>
               {ages.map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  className={startAge === a ? "age-chip on" : "age-chip"}
-                  onClick={() => changeAge(a)}
-                >
-                  {a}
-                </button>
+                <option key={a} value={a}>
+                  {a} 岁
+                </option>
               ))}
-            </div>
+            </select>
           </div>
 
           <p className="race-note">
             你出生于 <b>{ERA} {worldYear ? worldYear - startAge : "—"} 年 {month} 月 {day} 日</b>，
             现在是 {ERA} {worldYear ?? "—"} 年，所以你 <b>{startAge} 岁</b>。
             <br />
-            {startAge < ADULT_AGE
-              ? `距离成年还有 ${ADULT_AGE - startAge} 个世界年，这期间不能入阵营、不能接悬赏。`
-              : "你已经成年，可以直接入阵营、接悬赏。"}
-            {bonus > 0 && (
-              <>
-                <br />
-                作为补偿，<b>出生越早的人练得越多</b>：你将额外获得 <b>{bonus} 点</b>属性点，共 {total} 点。
-              </>
-            )}
+            你已经成年，可以直接入阵营、接悬赏。
           </p>
 
           <div className="form-actions">
@@ -278,8 +263,9 @@ export default function CreatePage() {
           </div>
 
           <p className="race-note" style={{ marginTop: 14 }}>
-            基础 {total - bonus} 点{bonus > 0 ? `，加上 ${startAge} 岁起步的 ${bonus} 点补偿` : ""}，一共 {total} 点。
-            每项 1–10，要全部用完才能出生。
+            一共 {total} 点，每项 1–10，要全部用完才能出生。
+            <br />
+            注意：六维之后会决定你接任务的成功率，选一个你打算一直走下去的方向。
           </p>
 
           <div className="form-actions">
