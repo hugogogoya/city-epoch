@@ -25,6 +25,7 @@ export default async function AdminPage() {
     year,
     season: currentSeason(store.world),
     daysPerYear: store.world.daysPerYear || DAYS_PER_YEAR,
+    progress: store.world.progress || 0,
   };
 
   const players = Object.values(store.users || {})

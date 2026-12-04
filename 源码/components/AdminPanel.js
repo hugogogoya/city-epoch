@@ -62,6 +62,7 @@ export default function AdminPanel({ world, players }) {
   const router = useRouter();
   const [years, setYears] = useState(1);
   const [speed, setSpeed] = useState(world.daysPerYear);
+  const [progressVal, setProgressVal] = useState(world.progress ?? 0);
   const [notice, setNotice] = useState("");
 
   async function worldAction(payload) {
@@ -82,7 +83,7 @@ export default function AdminPanel({ world, players }) {
         <div className="section-title">
           <h2>世界</h2>
           <span className="note">
-            {ERA} {world.year} 年 · 第 {world.season} 赛季
+            {ERA} {world.year} 年 · 第 {world.season} 赛季 · 世界进度 {Math.round(world.progress ?? 0)}%
           </span>
         </div>
 
@@ -124,6 +125,27 @@ export default function AdminPanel({ world, players }) {
               </div>
               <p className="muted" style={{ marginTop: 10, marginBottom: 0, fontSize: 12 }}>
                 1 = 一天一年；7 = 一周一年；0.04 = 一小时一年。
+              </p>
+            </div>
+
+            <div>
+              <div className="stat-k">世界进度（0–100，全服共享）</div>
+              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                <input
+                  className="admin-input"
+                  style={{ width: 90 }}
+                  value={progressVal}
+                  onChange={(e) => setProgressVal(Number(e.target.value) || 0)}
+                />
+                <button
+                  className="btn-small"
+                  onClick={() => worldAction({ action: "progress", progress: progressVal })}
+                >
+                  设置进度
+                </button>
+              </div>
+              <p className="muted" style={{ marginTop: 10, marginBottom: 0, fontSize: 12 }}>
+                25 / 50 / 75 会分别解锁新的世界任务与首页文案。
               </p>
             </div>
           </div>

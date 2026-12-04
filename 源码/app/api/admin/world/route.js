@@ -24,6 +24,13 @@ export async function POST(req) {
     store.world.daysPerYear = s;
   } else if (body.action === "season") {
     store.world.season = Math.max(1, Math.floor(Number(body.season) || 1));
+  } else if (body.action === "progress") {
+    // 数值：直接设定全服世界进度 0–100（调试/推进剧情用）
+    const v = Number(body.progress);
+    if (!(v >= 0 && v <= 100)) {
+      return Response.json({ error: "世界进度要在 0–100 之间" }, { status: 400 });
+    }
+    store.world.progress = Math.round(v);
   } else {
     return Response.json({ error: "不认识这个操作" }, { status: 400 });
   }
@@ -34,5 +41,6 @@ export async function POST(req) {
     year: currentYear(store.world),
     season: store.world.season || 1,
     daysPerYear: store.world.daysPerYear || DAYS_PER_YEAR,
+    progress: store.world.progress || 0,
   });
 }
