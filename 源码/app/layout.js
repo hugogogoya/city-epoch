@@ -1,7 +1,7 @@
-﻿import "./globals.css";
+import "./globals.css";
 import { cookies } from "next/headers";
 import Nav from "../components/Nav";
-import { pullStore, readStore, getSessionPhone } from "../lib/store";
+import { pullStore, readStore, getSessionPhone, isCloudDown } from "../lib/store";
 import { COOKIE } from "../lib/world";
 import { unreadCount } from "../lib/mail";
 
@@ -27,6 +27,11 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="zh-CN">
       <body>
+        {isCloudDown() && (
+          <div className="cloud-down">
+            数据库连不上（可能在暂停中）· 现在是只读模式，你的改动不会保存
+          </div>
+        )}
         <Nav unread={unread} name={name} />
         <main className="wrap main">{children}</main>
         {/* 文案：页脚 */}

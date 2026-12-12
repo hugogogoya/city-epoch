@@ -14,6 +14,7 @@ const FILE = path.join(DIR, "store.json");
 
 let current = null; // 本次请求的内存副本
 let baseline = null; // 拉取时的原始快照，用来算差异（页面会就地修改 current）
+let cloudDown = false; // 云端是否连不上（连不上就进入只读模式，避免改动和云端分叉）
 
 function empty() {
   const now = Date.now();
@@ -77,10 +78,12 @@ export async function pullStore() {
     try {
       current = normalize(await loadStore());
       baseline = structuredClone(current);
+      cloudDown = false;
       localSave(current); // 顺手留一份本地缓存
       return true;
     } catch {
-      // 云端不可用 → 用本地缓存继续
+      // 云端不可用 → 用本地缓存继续，但标记成只读
+      cloudDown = true;
     }
   }
   current = localRead();
@@ -115,6 +118,10 @@ export function getSessionPhone(sid) {
   if (!s) return null;
   if (s.exp && Date.now() > s.exp) return null;
   return s.phone;
+}
+
+export function isCloudDown() {
+  return USING_CLOUD && cloudDown;
 }
 
 export { USING_CLOUD };

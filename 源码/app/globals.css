@@ -1225,3 +1225,13 @@ tr:last-child td { border-bottom: none; }
 .friend-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .friend-main b { font-family: KaiTi, serif; font-size: 16px; letter-spacing: 1px; }
 .friend-main .muted { font-size: 12px; }
+
+/* ---------- 云端连不上时的只读提示 ---------- */
+.cloud-down {
+  position: sticky; top: 0; z-index: 50;
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 12.5px; letter-spacing: 1px;
+  color: #f6e9cf;
+  background: linear-gradient(90deg, #7d2b22, #a3553c);
+}
