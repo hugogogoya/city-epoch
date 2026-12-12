@@ -67,7 +67,7 @@ export async function POST(req) {
       delete quests[task.id];
     }
 
-    writeStore(store);
+    await writeStore(store);
     return Response.json({
       ok: true,
       result: {
@@ -87,6 +87,6 @@ export async function POST(req) {
     return Response.json({ error: "不认识这个操作" }, { status: 400 });
   }
 
-  writeStore(store);
+  await writeStore(store);
   return Response.json({ ok: true, stats, wanted: wantedLevel(user), quests });
 }

@@ -40,7 +40,7 @@ export async function POST(req) {
   };
 
   store.messages = [...list, msg].slice(-KEEP);
-  writeStore(store);
+  await writeStore(store);
 
   return Response.json({ ok: true, message: msg });
 }

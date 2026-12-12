@@ -102,7 +102,7 @@ export async function POST(req) {
   }
   if (!store.users[phone].quests) store.users[phone].quests = {};
 
-  writeStore(store);
+  await writeStore(store);
 
   return Response.json({ ok: true, character });
 }
@@ -128,6 +128,6 @@ export async function PATCH(req) {
     ch.faction = body.faction;
   }
 
-  writeStore(store);
+  await writeStore(store);
   return Response.json({ ok: true, character: ch });
 }

@@ -55,7 +55,7 @@ export default async function Home() {
   // 每次打开首页：检查赛季是否该结算、导师是否有新信
   const settled = settleSeason(store);
   const guided = phone ? syncGuideMails(store.users[phone], store) : false;
-  if (settled || guided) writeStore(store);
+  if (settled || guided) await writeStore(store);
 
   const year = currentYear(store.world);
   const season = currentSeason(store.world);

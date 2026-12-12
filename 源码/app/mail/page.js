@@ -28,7 +28,7 @@ export default async function MailPage() {
   const mails = [...mailsOf(user)].reverse();
 
   // 进来就算读过
-  if (markAllRead(user)) writeStore(store);
+  if (markAllRead(user)) await writeStore(store);
 
   const npc = npcById(user.npcId) || npcForRace(user.character.race);
 

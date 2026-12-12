@@ -41,6 +41,6 @@ export async function PATCH(req) {
   stats.ap = ap;
   stats.apAt = Date.now(); // 改完行动点后从此刻重新计时，避免又自动补一次
 
-  writeStore(store);
+  await writeStore(store);
   return Response.json({ ok: true });
 }

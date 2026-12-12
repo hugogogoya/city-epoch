@@ -63,7 +63,7 @@ export async function POST(req) {
       body: `今天有人在幽巷挂了一笔钱，写的是你的名字。\n\n金额不高，但挂上去的意思很明确。最近出门的时候，多回头看一眼。`,
     });
 
-    writeStore(store);
+    await writeStore(store);
     return Response.json({ ok: true, gold: stats.gold });
   }
 
@@ -80,7 +80,7 @@ export async function POST(req) {
     b.status = "taken";
     b.takerPhone = phone;
 
-    writeStore(store);
+    await writeStore(store);
     return Response.json({ ok: true, ap: stats.ap });
   }
 
@@ -96,7 +96,7 @@ export async function POST(req) {
     const target = store.users[b.targetPhone];
     if (!target?.character) {
       b.status = "done";
-      writeStore(store);
+      await writeStore(store);
       return Response.json({ error: "目标已经不在了" }, { status: 400 });
     }
 
@@ -107,7 +107,7 @@ export async function POST(req) {
 
     if (roll >= chance) {
       // 失手：白干，单还在手上
-      writeStore(store);
+      await writeStore(store);
       return Response.json({ ok: true, success: false, chance, ap: stats.ap });
     }
 
@@ -141,7 +141,7 @@ export async function POST(req) {
       body: `事情办完了。\n\n钱放在老地方，多出来的是他自己的。\n\n从现在起，你的名字会出现在那张榜上。有人会看见。`,
     });
 
-    writeStore(store);
+    await writeStore(store);
     return Response.json({ ok: true, success: true, chance, ap: stats.ap, wanted: me.wanted, loot });
   }
 

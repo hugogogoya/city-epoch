@@ -28,7 +28,7 @@ export async function POST(req) {
 
   stats.gold -= cost;
   user.wanted = level - 1;
-  writeStore(store);
+  await writeStore(store);
 
   return Response.json({
     ok: true,

@@ -10,7 +10,7 @@ export async function GET(req) {
   if (sid) {
     await pullStore(); const store = readStore();
     delete store.sessions[sid];
-    writeStore(store);
+    await writeStore(store);
   }
 
   const res = NextResponse.redirect(new URL("/login", req.url));

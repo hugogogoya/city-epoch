@@ -75,6 +75,8 @@ export async function loadStore() {
       mails: [],
       quests: { period: 0, items: {} },
       character: null,
+      owned: [], // 拥有的装备 id（存在 characters.owned 里）
+      equipped: {}, // 三个槽位装了什么（存在 characters.equipped 里）
     };
   }
 
@@ -96,6 +98,8 @@ export async function loadStore() {
       faction: c.faction,
       createdAt: Number(c.created_at) || null,
     };
+    u.owned = Array.isArray(c.owned) ? c.owned : [];
+    u.equipped = c.equipped && typeof c.equipped === "object" ? c.equipped : {};
   }
 
   // 任务（task_id = -1 的那一行存"期号"）
@@ -275,7 +279,10 @@ export async function saveDiff(prev, next) {
     }
 
     // 角色
-    if (u.character && !eq(u.character, p?.character)) {
+    // 角色（含装备：owned / equipped 存在 characters 表里）
+    const ownedChanged = !eq(u.owned || [], p?.owned || []);
+    const equippedChanged = !eq(u.equipped || {}, p?.equipped || {});
+    if (u.character && (!eq(u.character, p?.character) || ownedChanged || equippedChanged)) {
       const c = u.character;
       charRows.push({
         phone,
@@ -289,6 +296,8 @@ export async function saveDiff(prev, next) {
         birth_day: c.birthDay ?? null,
         avatar: c.avatar || null,
         attrs: c.attrs || {},
+        owned: u.owned || [],
+        equipped: u.equipped || {},
         faction: c.faction || null,
         created_at: c.createdAt || null,
       });
@@ -412,3 +421,4 @@ export async function saveDiff(prev, next) {
 
   return true;
 }
+

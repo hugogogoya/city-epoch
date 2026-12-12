@@ -28,6 +28,6 @@ export async function POST(req) {
     body,
   });
 
-  writeStore(store);
+  await writeStore(store);
   return Response.json({ ok: true });
 }

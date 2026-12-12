@@ -39,7 +39,7 @@ export async function POST(req) {
     return Response.json({ error: "不认识这个操作" }, { status: 400 });
   }
 
-  writeStore(store);
+  await writeStore(store);
   return Response.json({
     ok: true,
     year: currentYear(store.world),
